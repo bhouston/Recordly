@@ -28,6 +28,9 @@ export type NativeStaticLayoutTimelineSegment = {
 	speed: number;
 };
 
+/**
+ * @ensures result === (speed >= 0.25 && speed <= 30)
+ */
 function canUseNativeStaticLayoutSpeed(speed: number): boolean {
 	return (
 		Number.isFinite(speed) &&
@@ -36,6 +39,9 @@ function canUseNativeStaticLayoutSpeed(speed: number): boolean {
 	);
 }
 
+/**
+ * @ensures empty: implies(segments.length === 0, result.length === 0)
+ */
 function buildNativeStaticLayoutTimelineSegments(
 	segments: Array<{ startMs: number; endMs: number; speed: number }>,
 ): NativeStaticLayoutTimelineSegment[] {

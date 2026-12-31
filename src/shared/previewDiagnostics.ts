@@ -1,5 +1,10 @@
 export const PREVIEW_LOAD_QUERY = "previewLoad";
 
+/**
+ * @ensures text: implies(result, typeof value === "string")
+ * @ensures example: implies(value === "0123456789abcdef", result)
+ * @ensures short: implies(value === "0123", !result)
+ */
 export function isPreviewLoadId(value: unknown): value is string {
 	return typeof value === "string" && /^[a-f0-9]{16}$/.test(value);
 }

@@ -85,6 +85,10 @@ export function buildClipDecodeRuns(clips: ClipRegion[]): VideoSegment[][] {
 	return runs;
 }
 
+/**
+ * @requires fps > 0 && fps <= 1000 && segment.speed > 0
+ * @ensures grid: implies(segment.outputFrameStart !== undefined && segment.outputFrameEnd !== undefined, result === segment.outputFrameEnd - segment.outputFrameStart || Number.isNaN(result))
+ */
 export function segmentFrameCount(segment: VideoSegment, fps: number): number {
 	if (segment.outputFrameStart !== undefined && segment.outputFrameEnd !== undefined)
 		return segment.outputFrameEnd - segment.outputFrameStart;
@@ -93,6 +97,10 @@ export function segmentFrameCount(segment: VideoSegment, fps: number): number {
 		: Math.ceil(((segment.endSec - segment.startSec) / segment.speed) * fps);
 }
 
+/**
+ * @requires fps > 0 && fps <= 1000
+ * @ensures firstFrame: implies(index === 0 && segment.outputStartSec === undefined && segment.outputFrameStart === undefined && Number.isFinite(segment.startSec) && Number.isFinite(segment.speed), result === segment.startSec)
+ */
 export function segmentSourceTime(segment: VideoSegment, index: number, fps: number): number {
 	if (segment.outputFrameStart !== undefined)
 		return segment.startSec + (index / fps) * segment.speed;
@@ -103,7 +111,12 @@ export function segmentSourceTime(segment: VideoSegment, index: number, fps: num
 	return segment.startSec + outputOffset * segment.speed;
 }
 
-/** Slice without changing source timestamps or the original export's rounding at cuts. */
+/**
+ * Slice without changing source timestamps or the original export's rounding at cuts.
+ * @requires fps > 0 && fps <= 1000
+ * @requires segments.every((segment) => segment.speed > 0)
+ * @ensures nothing: implies(segments.length === 0, result.length === 0)
+ */
 export function sliceVideoSegmentsToFrameWindow(
 	segments: VideoSegment[],
 	fps: number,

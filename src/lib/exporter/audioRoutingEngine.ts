@@ -31,6 +31,13 @@ export interface ResolvedAudioPlan {
 	masterGain: number;
 }
 
+/**
+ * @requires max >= 0
+ * @ensures inRange: implies(Number.isFinite(value), result >= 0 && result <= max)
+ * @ensures keepsInside: implies(value > 0 && value <= max && Number.isFinite(value), result === value)
+ * @ensures silent: implies(Number.isFinite(value) && value <= 0, result === 0)
+ * @ensures invalid: implies(!Number.isFinite(value), result === 1)
+ */
 function clampGain(value: number, max: number) {
 	if (!Number.isFinite(value)) return 1;
 	return Math.max(0, Math.min(max, value));

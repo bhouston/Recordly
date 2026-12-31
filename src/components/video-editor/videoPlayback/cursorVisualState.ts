@@ -8,6 +8,12 @@ import { isClickPulse } from "../types";
 import { cursorBounceScale, getCursorPressButton, getCursorPressState } from "./cursorPress";
 import { resolvePixelGlovePose } from "./pixelGloveMotion";
 
+/**
+ * @requires Number.isFinite(durationMs) && Number.isFinite(elapsedMs)
+ * @ensures notNegative: result >= 0
+ * @ensures starts: implies(elapsedMs === 0, result === 1)
+ * @ensures ends: implies(elapsedMs >= durationMs && elapsedMs >= 1, result === 0)
+ */
 export function clickEffectProgress(
 	effect: CursorClickEffectStyle,
 	durationMs: number,
@@ -37,6 +43,9 @@ export function findLatestSample(samples: CursorTelemetryPoint[], timeMs: number
 }
 
 // Ignore transient re-types during clicks, but keep mouse-up samples.
+/**
+ * @ensures result === (sample.cursorType !== undefined && sample.cursorType !== null && !(sample.interactionType === "click" || sample.interactionType === "double-click" || sample.interactionType === "right-click" || sample.interactionType === "middle-click"))
+ */
 export function hasStableCursorType(sample: CursorTelemetryPoint) {
 	return (
 		Boolean(sample.cursorType) &&

@@ -109,9 +109,14 @@ function subtractIntervals(startMs: number, endMs: number, intervals: Span[]): S
 	return spans;
 }
 
+/**
+ * @requires regions.length > 0
+ * @ensures inRange: result >= 0 && result < regions.length
+ */
 function nearestRegionIndex(regions: Span[], timeMs: number): number {
 	let bestIndex = 0;
 	let bestDistance = Number.POSITIVE_INFINITY;
+	/** @invariant Number.isInteger(index) && index >= 0 && Number.isInteger(bestIndex) && 0 <= bestIndex && bestIndex < regions.length */
 	for (let index = 0; index < regions.length; index++) {
 		const region = regions[index];
 		const distance =

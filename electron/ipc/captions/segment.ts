@@ -156,7 +156,12 @@ function dropHallucinations(
 	);
 }
 
-/** A long silence interval overlaps the gap between two consecutive words. */
+/**
+ * A long silence interval overlaps the gap between two consecutive words.
+ * @ensures quiet: implies(silences.length === 0, !result)
+ * @ensures found: implies(result, silences.some((silence) => silence.startMs < gapEndMs && silence.endMs > gapStartMs && silence.endMs - silence.startMs >= splitSilenceMs))
+ * @ensures shortPauses: implies(silences.every((silence) => silence.endMs - silence.startMs < splitSilenceMs), !result)
+ */
 function silenceInGap(
 	gapStartMs: number,
 	gapEndMs: number,

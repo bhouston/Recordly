@@ -6,6 +6,13 @@ const LOOP_CURSOR_RETURN_STEPS = 20;
 const LOOP_CURSOR_SETTLE_DURATION_MS = 120;
 const CURSOR_TRAILING_MOVEMENT_EPSILON = 0.0015;
 
+/**
+ * @requires !Number.isNaN(value) && min <= max
+ * @ensures inRange: result >= min && result <= max
+ * @ensures keepsInside: implies(min <= value && value <= max, result === value)
+ * @ensures low: implies(value < min, result === min)
+ * @ensures high: implies(value > max, result === max)
+ */
 function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
 }
@@ -47,6 +54,9 @@ function interpolateCursorPosition(
 	};
 }
 
+/**
+ * @ensures noSamples: implies(samples.length === 0, result === "arrow")
+ */
 function findFirstStableCursorType(samples: CursorTelemetryPoint[]) {
 	for (const sample of samples) {
 		if (!sample.cursorType) {

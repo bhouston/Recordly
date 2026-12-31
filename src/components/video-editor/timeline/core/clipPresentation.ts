@@ -12,6 +12,12 @@ export function getClipDisplaySpan(span: Span, allClips: Span[], msPerPixel: num
 	return { start: span.start + (hasBefore ? inset : 0), end: span.end - (hasAfter ? inset : 0) };
 }
 
+/**
+ * @requires Math.abs(span.start) <= 1e10 && Math.abs(span.end) <= 1e10
+ * @requires clips.every((clip) => Math.abs(clip.span.start) <= 1e10 && Math.abs(clip.span.end) <= 1e10 && Math.abs(clip.displaySpan.start) <= 1e10 && Math.abs(clip.displaySpan.end) <= 1e10)
+ * @ensures noClips: implies(clips.length === 0, result === null)
+ * @ensures notEmpty: implies(result !== null, result.end > result.start)
+ */
 export function getEmbeddedCaptionSpan(
 	span: Span,
 	clips: { span: Span; displaySpan: Span }[],
@@ -25,6 +31,11 @@ export function getEmbeddedCaptionSpan(
 
 export type ClipPresentation = { span: Span; displaySpan: Span };
 
+/**
+ * @requires Math.abs(time) <= 1e10 && Math.abs(from.start) <= 1e10 && Math.abs(from.end) <= 1e10 && Math.abs(to.start) <= 1e10 && Math.abs(to.end) <= 1e10
+ * @ensures middle: implies(time === 1 && from.start === 0 && from.end === 2 && to.start === 10 && to.end === 14, result === 12)
+ * @ensures emptySource: implies(from.end <= from.start, result === to.start)
+ */
 function mapSpanTime(time: number, from: Span, to: Span): number {
 	if (from.end <= from.start) return to.start;
 	return to.start + ((time - from.start) / (from.end - from.start)) * (to.end - to.start);
@@ -50,7 +61,12 @@ export function getPlayheadDisplayTime(
 	return mapSpanTime(time, clip.span, clip.displaySpan);
 }
 
-/** Scrubbing a shared gutter selects the cut, which has no media duration. */
+/**
+ * Scrubbing a shared gutter selects the cut, which has no media duration.
+ * @requires Math.abs(time) <= 1e10
+ * @requires clips.every((clip) => Math.abs(clip.span.start) <= 1e10 && Math.abs(clip.span.end) <= 1e10 && Math.abs(clip.displaySpan.start) <= 1e10 && Math.abs(clip.displaySpan.end) <= 1e10)
+ * @ensures noClips: implies(clips.length === 0, result === time)
+ */
 export function getTimeAtClipSeam(time: number, clips: ClipPresentation[]): number {
 	for (const left of clips) {
 		const right = clips.find(({ span }) => span.start === left.span.end);

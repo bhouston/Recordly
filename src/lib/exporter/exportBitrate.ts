@@ -7,6 +7,11 @@ const FULL_HD_PIXELS = 1920 * 1080;
 const UHD_PIXELS = 3840 * 2160;
 const QUALITY_BITS_PER_PIXEL_PER_FRAME = 0.3;
 
+/**
+ * @requires startPixels < endPixels && Math.abs(startPixels) <= 1e12 && Math.abs(endPixels) <= 1e12
+ * @requires startBitrate >= 0 && startBitrate <= endBitrate && endBitrate <= 1e9
+ * @ensures definition: result === Math.round(startBitrate + (endBitrate - startBitrate) * Math.max(0, Math.min(1, (totalPixels - startPixels) / (endPixels - startPixels)))) || Number.isNaN(result)
+ */
 function interpolateBitrate(
 	totalPixels: number,
 	startPixels: number,
@@ -21,6 +26,11 @@ function interpolateBitrate(
 	return Math.round(startBitrate + (endBitrate - startBitrate) * progress);
 }
 
+/**
+ * @ensures qualityIsFull: implies(encodingMode === "quality", result === 1)
+ * @ensures fastIsSmallest: implies(encodingMode === "fast", result === 0.5)
+ * @ensures balancedBetween: implies(encodingMode === "balanced", result > 0.5 && result < 1)
+ */
 export function getEncodingModeBitrateMultiplier(encodingMode: ExportEncodingMode): number {
 	switch (encodingMode) {
 		case "fast":
@@ -33,6 +43,12 @@ export function getEncodingModeBitrateMultiplier(encodingMode: ExportEncodingMod
 	}
 }
 
+/**
+ * @requires width > 0 && height > 0 && width <= 100000 && height <= 100000
+ * @ensures hd: implies(width === 1280 && height === 720, result === 8000000)
+ * @ensures fullHd: implies(width === 1920 && height === 1080, result === 12000000)
+ * @ensures uhd: implies(width === 3840 && height === 2160, result === 45000000)
+ */
 export function getSourceQualityBitrate(width: number, height: number): number {
 	const totalPixels = width * height;
 	if (totalPixels <= HD_PIXELS) {
@@ -47,6 +63,11 @@ export function getSourceQualityBitrate(width: number, height: number): number {
 	return interpolateBitrate(totalPixels, FULL_HD_PIXELS, UHD_PIXELS, 12_000_000, 45_000_000);
 }
 
+/**
+ * @requires width > 0 && height > 0 && width <= 16384 && height <= 16384
+ * @ensures fullHd: implies(width === 1920 && height === 1080, result === (quality === "source" ? 12000000 : 8000000))
+ * @ensures uhd: implies(width === 3840 && height === 2160, result === (quality === "source" ? 45000000 : 35000000))
+ */
 function getBaseMp4ExportBitrate(width: number, height: number, quality: ExportQuality): number {
 	if (quality === "source") {
 		return getSourceQualityBitrate(width, height);
@@ -65,6 +86,10 @@ function getBaseMp4ExportBitrate(width: number, height: number, quality: ExportQ
 	return interpolateBitrate(totalPixels, FULL_HD_PIXELS, UHD_PIXELS, 8_000_000, 35_000_000);
 }
 
+/**
+ * @ensures reference: implies(frameRate <= 30, result === 1)
+ * @ensures lessThanDouble: implies(frameRate === 60, result > 1 && result < 2)
+ */
 function getFrameRateBitrateMultiplier(frameRate: ExportMp4FrameRate): number {
 	// Repeated screen content at 60 FPS does not need twice the bitrate of 30 FPS.
 	return Math.sqrt(Math.max(1, frameRate / REFERENCE_FRAME_RATE));

@@ -2,7 +2,10 @@ import { clampMediaTimeToDuration } from "@/lib/mediaTiming";
 
 const HAVE_CURRENT_DATA_READY_STATE = 2;
 
-/** Standalone uploads follow the project clock. Paired captures follow screen edits. */
+/**
+ * Standalone uploads follow the project clock. Paired captures follow screen edits.
+ * @ensures result === (loop === true ? timelineSeconds : sourceSeconds) || Number.isNaN(result)
+ */
 export function webcamReferenceSeconds(
 	loop: boolean | undefined,
 	sourceSeconds: number,
@@ -14,6 +17,12 @@ export function webcamReferenceSeconds(
 /**
  * Maps the editor timeline time to the corresponding webcam media timestamp,
  * accounting for the webcam start offset and whether the footage repeats.
+ * @requires Number.isFinite(currentTime)
+ * @requires implies(typeof timeOffsetMs === "number", !Number.isFinite(timeOffsetMs) || Math.abs(timeOffsetMs) <= 1e12)
+ * @requires Math.abs(currentTime) <= 1e12
+ * @ensures notNegative: result >= 0
+ * @ensures withinFootage: implies(webcamDuration !== undefined && webcamDuration !== null && Number.isFinite(webcamDuration) && webcamDuration >= 0, result <= webcamDuration)
+ * @ensures beforeStart: implies(currentTime <= 0 && (timeOffsetMs === undefined || timeOffsetMs === null || timeOffsetMs >= 0), result === 0)
  */
 export function getWebcamMediaTargetTimeSeconds({
 	currentTime,
@@ -36,7 +45,13 @@ export function getWebcamMediaTargetTimeSeconds({
 
 export const getWebcamPreviewTargetTimeSeconds = getWebcamMediaTargetTimeSeconds;
 
-/** Older projects only identify recorded webcam footage by its paired filename. */
+/**
+ * Older projects only identify recorded webcam footage by its paired filename.
+ * @ensures noVideo: implies(videoPath === null || videoPath === "", !result)
+ * @ensures noWebcam: implies(webcamPath === null || webcamPath === "", !result)
+ * @ensures recordedTogether: implies(timeOffsetMs !== 0, !result)
+ * @ensures sameFile: implies(videoPath === webcamPath, !result)
+ */
 export function shouldLoopWebcamSource(
 	videoPath: string | null,
 	webcamPath: string | null,
@@ -60,6 +75,12 @@ export function shouldLoopWebcamSource(
 	return webcamStem !== videoStem && filename(webcamStem) !== `${filename(videoStem)}-webcam`;
 }
 
+/**
+ * @ensures seeking: implies(isSeeking, !result)
+ * @ensures notReady: implies(readyState < 2, !result)
+ * @ensures equalTimes: implies(readyState >= 2 && !isSeeking && currentTime === targetTime && Number.isFinite(currentTime) && toleranceSeconds >= 0, result)
+ * @ensures close: implies(result, Math.abs(currentTime - targetTime) <= toleranceSeconds)
+ */
 export function isWebcamMediaSynchronized({
 	currentTime,
 	targetTime,
@@ -83,6 +104,11 @@ export function isWebcamMediaSynchronized({
 /**
  * Decides whether the webcam media element needs a corrective seek for the
  * current preview frame, while avoiding repeated seeks during active media seeks.
+ * @ensures notWhileSeeking: implies(isSeeking, !result)
+ * @ensures reached: implies(webcamCurrentTime === desiredTime && previousTimelineTime === timelineTime && Number.isFinite(desiredTime) && Number.isFinite(timelineTime), !result)
+ * @ensures firstFrame: implies(!isSeeking && previousTimelineTime === null && desiredTime !== 0, result)
+ * @ensures backToStart: implies(!isSeeking && desiredTime === 0, result === (webcamCurrentTime !== 0))
+ * @ensures fixesDrift: implies(!isSeeking && Math.abs(webcamCurrentTime - desiredTime) > 0.35, result || desiredTime === 0)
  */
 export function shouldSeekWebcamMedia({
 	desiredTime,

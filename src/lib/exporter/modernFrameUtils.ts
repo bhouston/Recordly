@@ -19,6 +19,10 @@ export function toErrorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error ?? "Unknown renderer init error");
 }
 
+/**
+ * @ensures none: implies(attempts.length === 0, result === "No supported Pixi modern renderer was available. Attempted: ")
+ * @ensures introduction: result.startsWith("No supported Pixi modern renderer was available. Attempted: ")
+ */
 export function summarizeRendererAttempts(attempts: readonly PixiRendererAttempt[]): string {
 	const details = attempts.map((attempt) => `${attempt.backend}: ${attempt.message}`).join(" | ");
 	return `No supported Pixi modern renderer was available. Attempted: ${details}`;
@@ -108,10 +112,21 @@ export function applyCoverLayoutToSprite(
 	sprite.scale.set(coverScale * (mirror ? -1 : 1), coverScale);
 }
 
+/**
+ * @ensures inRange: implies(!Number.isNaN(value), result >= 0 && result <= 1)
+ * @ensures keepsInside: implies(value > 0 && value <= 1, result === value)
+ * @ensures low: implies(value <= 0, result === 0)
+ * @ensures high: implies(value >= 1, result === 1)
+ */
 export function clampUnitInterval(value: number): number {
 	return Math.min(1, Math.max(0, value));
 }
 
+/**
+ * @requires Number.isFinite(first) && Number.isFinite(second)
+ * @ensures same: implies(first === second && epsilon >= 0, result)
+ * @ensures far: implies(first === 0 && Math.abs(second) > epsilon, !result)
+ */
 export function areNearlyEqual(first: number, second: number, epsilon = 0.01): boolean {
 	return Math.abs(first - second) <= epsilon;
 }

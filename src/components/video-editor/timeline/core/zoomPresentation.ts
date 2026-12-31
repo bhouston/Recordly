@@ -47,12 +47,20 @@ export function getZoomPresentationTiming(
 /**
  * Timeline edges are the authored motion bounds, including the full release.
  * Spring presets affect playback inside this interval, never its displayed size.
+ * @requires !Number.isNaN(span.start) && !Number.isNaN(span.end)
+ * @ensures ordered: result.start <= result.end
+ * @ensures unchanged: implies(span.start <= span.end, result.start === span.start && result.end === span.end)
  */
 export function getZoomDisplaySpan(span: Span, _timing: ZoomPresentationTiming): Span {
 	return { start: span.start, end: Math.max(span.start, span.end) };
 }
 
-/** Displayed edges and stored edges share the same clock. */
+/**
+ * Displayed edges and stored edges share the same clock.
+ * @requires !Number.isNaN(displaySpan.start) && !Number.isNaN(displaySpan.end)
+ * @ensures ordered: result.start <= result.end
+ * @ensures unchanged: implies(displaySpan.start <= displaySpan.end, result.start === displaySpan.start && result.end === displaySpan.end)
+ */
 export function getZoomMotionSpan(displaySpan: Span, timing: ZoomPresentationTiming): Span {
 	return getZoomDisplaySpan(displaySpan, timing);
 }

@@ -29,6 +29,11 @@ interface AnnotationCoordinateRect {
 	height: number;
 }
 
+/**
+ * @requires Math.abs(rect.x) <= 1e6 && Math.abs(rect.y) <= 1e6 && Math.abs(rect.width) <= 1e6 && Math.abs(rect.height) <= 1e6
+ * @ensures unchanged: implies(sceneTransform === undefined, result.x === rect.x && result.y === rect.y && result.width === rect.width && result.height === rect.height)
+ * @ensures noZoom: implies(sceneTransform !== undefined && sceneTransform.scale === 1, result.width === rect.width && result.height === rect.height)
+ */
 function transformAnnotationRect(
 	rect: { x: number; y: number; width: number; height: number },
 	sceneTransform?: AnnotationSceneTransform,
@@ -57,6 +62,10 @@ function getBlurBufferCanvas(): HTMLCanvasElement | null {
 	return blurBufferCanvas;
 }
 
+/**
+ * @ensures onlyImages: result === null || result.startsWith("data:image")
+ * @ensures imageContent: implies(annotation.imageContent !== undefined && annotation.imageContent.startsWith("data:image"), result === annotation.imageContent)
+ */
 function getAnnotationImageContent(annotation: AnnotationRegion): string | null {
 	const source = annotation.imageContent || annotation.content;
 	if (!source || !source.startsWith("data:image")) {

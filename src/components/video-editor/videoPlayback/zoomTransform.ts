@@ -24,6 +24,9 @@ export interface MotionBlurState {
 	initialized: boolean;
 }
 
+/**
+ * @ensures result.prevCamX === 0 && result.prevCamY === 0 && result.prevCamScale === 1 && result.lastFrameTimeMs === 0 && !result.initialized
+ */
 export function createMotionBlurState(): MotionBlurState {
 	return {
 		lastFrameTimeMs: 0,
@@ -105,6 +108,11 @@ function resolveMotionBlurTuning(motionBlurTuning?: ZoomMotionBlurTuning): ZoomM
 	};
 }
 
+/**
+ * @requires Math.abs(focusX) <= 1 && Math.abs(focusY) <= 1 && zoomScale >= 1 && zoomScale <= 100
+ * @requires Math.abs(baseMask.x) <= 100000 && Math.abs(baseMask.y) <= 100000 && baseMask.width <= 100000 && baseMask.height <= 100000 && stageSize.width <= 100000 && stageSize.height <= 100000
+ * @ensures emptyStage: implies(stageSize.width <= 0 || stageSize.height <= 0 || baseMask.width <= 0 || baseMask.height <= 0, result.scale === 1 && result.x === 0 && result.y === 0)
+ */
 export function computeZoomTransform({
 	stageSize,
 	baseMask,
@@ -138,6 +146,11 @@ export function computeZoomTransform({
 	};
 }
 
+/**
+ * @requires Math.abs(x) <= 1e7 && Math.abs(y) <= 1e7 && zoomScale <= 100
+ * @ensures emptyStage: implies(stageSize.width <= 0 || stageSize.height <= 0 || baseMask.width <= 0 || baseMask.height <= 0 || zoomScale <= 0, result.cx === 0.5 && result.cy === 0.5)
+ * @ensures noZoom: implies(stageSize.width === 1000 && stageSize.height === 500 && baseMask.x === 0 && baseMask.y === 0 && baseMask.width === 1000 && baseMask.height === 500 && zoomScale === 1 && x === 0 && y === 0, result.cx === 0.5 && result.cy === 0.5)
+ */
 export function computeFocusFromTransform({
 	stageSize,
 	baseMask,

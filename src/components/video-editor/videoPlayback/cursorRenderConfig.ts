@@ -240,6 +240,11 @@ export function resolveCursorPackVariant(cursorType: CursorAssetKey): CursorPack
 	return CURSOR_PACK_POINTER_TYPES.has(cursorType) ? "pointer" : "default";
 }
 
+/**
+ * @requires min <= max
+ * @ensures inRange: implies(!Number.isNaN(value), result >= min && result <= max)
+ * @ensures keepsInside: implies(value >= min && value <= max, result === value)
+ */
 export function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
 }

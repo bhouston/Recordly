@@ -5,6 +5,12 @@ const NOOP = () => undefined;
 const REMOTE_MEDIA_URL_PATTERN = /^(https?:|blob:|data:)/i;
 const BUNDLED_ASSET_PATH_PREFIXES = ["/wallpapers/", "/app-icons/"];
 
+/**
+ * @ensures unix: implies(resource.startsWith("/"), result)
+ * @ensures windows: implies(resource === "C:\\video.mp4" || resource === "C:/video.mp4", result)
+ * @ensures share: implies(resource === "\\\\server\\folder", result)
+ * @ensures relative: implies(resource === "" || resource === "video.mp4", !result)
+ */
 export function isAbsoluteLocalPath(resource: string) {
 	return (
 		resource.startsWith("/") ||
@@ -55,6 +61,12 @@ export function getNormalizedMediaResourceUrl(resource: string) {
 	return /^file:\/\//i.test(resource) ? resource : toFileUrl(localFilePath);
 }
 
+/**
+ * @ensures mp4: implies(filePath === "/a/video.mp4", result === "video/mp4")
+ * @ensures upperCase: implies(filePath === "/a/VIDEO.MOV", result === "video/quicktime")
+ * @ensures query: implies(filePath === "/a/audio.wav?v=2", result === "audio/wav")
+ * @ensures unknown: implies(filePath === "/a/data", result === "application/octet-stream")
+ */
 function inferMimeType(filePath: string) {
 	const normalized = filePath.split("?")[0]?.toLowerCase() ?? filePath.toLowerCase();
 

@@ -9,6 +9,10 @@ function getRgbaLayout(width: number): PlaneLayout[] {
 	return [{ offset: 0, stride: width * RGBA_BYTES_PER_PIXEL }];
 }
 
+/**
+ * @requires width >= 0 && width <= 100000 && height >= 0 && height <= 10000 && Number.isInteger(width) && Number.isInteger(height)
+ * @ensures fourPerPixel: result === 4 * (width * height)
+ */
 function getRgbaByteSize(width: number, height: number): number {
 	return width * height * RGBA_BYTES_PER_PIXEL;
 }

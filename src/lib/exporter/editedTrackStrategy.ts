@@ -20,12 +20,20 @@ export interface EditedTrackStrategyInput {
 	sourceAudioFallbackPaths: string[];
 }
 
+/**
+ * @ensures result === (speed >= 0.5 && speed <= 2)
+ */
 function isSafeFiltergraphSpeed(speed: number): boolean {
 	return (
 		Number.isFinite(speed) && speed >= MIN_FILTERGRAPH_SPEED && speed <= MAX_FILTERGRAPH_SPEED
 	);
 }
 
+/**
+ * @ensures inside: implies(result, startMs >= 0 && startMs < endMs && endMs <= sourceDurationMs && Number.isFinite(endMs))
+ * @ensures outside: implies(startMs < 0 || endMs <= startMs || endMs > sourceDurationMs, !result)
+ * @ensures accepts: implies(startMs === 0 && endMs === sourceDurationMs && sourceDurationMs > 0 && Number.isFinite(sourceDurationMs), result)
+ */
 function hasFiniteTimelineRange(startMs: number, endMs: number, sourceDurationMs: number): boolean {
 	return (
 		Number.isFinite(startMs) &&
@@ -36,6 +44,11 @@ function hasFiniteTimelineRange(startMs: number, endMs: number, sourceDurationMs
 	);
 }
 
+/**
+ * @ensures noDuration: implies(!(sourceDurationMs > 0) || !Number.isFinite(sourceDurationMs), !result)
+ * @ensures nothingToCheck: implies(sourceDurationMs > 0 && Number.isFinite(sourceDurationMs) && speedRegions.length === 0, result)
+ * @ensures inside: implies(result, speedRegions.every((region) => region.startMs >= 0 && region.endMs <= sourceDurationMs && region.speed >= 0.5 && region.speed <= 2))
+ */
 function hasSafeFiltergraphSpeedRegions(
 	speedRegions: SpeedRegion[],
 	sourceDurationMs: number,

@@ -228,6 +228,12 @@ function cursorSampler(
 // Metal samples the masked frame with clamp-to-edge, including during blur.
 // Only a square-cornered video covering every output pixel at every pose can
 // hide both the wallpaper and the screen shadow for the entire export.
+/**
+ * @ensures rounded: implies(radius !== 0, !result)
+ * @ensures smaller: implies(mask.width !== output.width || mask.height !== output.height, !result)
+ * @ensures moved: implies(mask.x !== 0 || mask.y !== 0, !result)
+ * @ensures covers: implies(radius === 0 && mask.x === 0 && mask.y === 0 && mask.width === output.width && mask.height === output.height && zoom === undefined, result)
+ */
 export function metalVideoCoversOutput(
 	output: { width: number; height: number },
 	mask: { x: number; y: number; width: number; height: number },

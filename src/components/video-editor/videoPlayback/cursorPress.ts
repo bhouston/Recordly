@@ -4,6 +4,9 @@ type Press = { down: CursorTelemetryPoint; up?: CursorTelemetryPoint; previous?:
 type Index = { length: number; presses: Press[]; buttons: Map<number, Press[]> };
 const indexes = new WeakMap<CursorTelemetryPoint[], Index>();
 
+/**
+ * @ensures result === (sample.interactionType === "click" || sample.interactionType === "double-click" || sample.interactionType === "right-click" || sample.interactionType === "middle-click")
+ */
 export function isCursorPress(sample: { interactionType?: string }) {
 	return (
 		sample.interactionType === "click" ||
@@ -13,7 +16,13 @@ export function isCursorPress(sample: { interactionType?: string }) {
 	);
 }
 
-/** Mouse button behind a press: 1 left, 2 right, 3 middle. */
+/**
+ * Mouse button behind a press: 1 left, 2 right, 3 middle.
+ * @ensures recorded: implies(sample.mouseButton !== undefined && sample.mouseButton !== null, result === sample.mouseButton)
+ * @ensures rightClick: implies(sample.mouseButton === undefined && sample.interactionType === "right-click", result === 2)
+ * @ensures middleClick: implies(sample.mouseButton === undefined && sample.interactionType === "middle-click", result === 3)
+ * @ensures leftByDefault: implies(sample.mouseButton === undefined && sample.interactionType === "click", result === 1)
+ */
 export function getCursorPressButton(sample: CursorTelemetryPoint) {
 	return (
 		sample.mouseButton ??
@@ -170,7 +179,13 @@ export function getCursorPressState(
 	};
 }
 
-/** Shared by preview, canvas and native export. Progress is compression from 0 to 1. */
+/**
+ * Shared by preview, canvas and native export. Progress is compression from 0 to 1.
+ * @requires progress >= 0 && amount >= 0 && progress <= 1 && amount <= 100
+ * @ensures inRange: result >= 0.72 && result <= 1
+ * @ensures atRest: implies(progress === 0, result === 1)
+ * @ensures disabled: implies(amount === 0, result === 1)
+ */
 export function cursorBounceScale(progress: number, amount: number) {
 	return Math.max(0.72, 1 - progress * 0.08 * Math.max(0, amount));
 }

@@ -8,6 +8,12 @@ export { PADDING_SCALE_FACTOR } from "@/lib/paddingScale";
 export const BASE_PREVIEW_WIDTH = 1920;
 export const BASE_PREVIEW_HEIGHT = 1080;
 
+/**
+ * @requires Math.abs(borderRadiusPercent) <= 100 && width <= 100000 && height <= 100000
+ * @ensures empty: implies(width <= 0 || height <= 0, result === 0)
+ * @ensures notNegative: implies(!Number.isNaN(width) && !Number.isNaN(height), result >= 0)
+ * @ensures square: implies(frameSize === undefined && borderRadiusPercent === 0 && width > 0 && height > 0, result === 0)
+ */
 export function scalePreviewBorderRadius(
 	width: number,
 	height: number,
@@ -38,6 +44,9 @@ export function scalePreviewBorderRadius(
 	);
 }
 
+/**
+ * @ensures one: implies(typeof padding === "number", result === (padding === 0))
+ */
 export function isZeroPadding(padding: Padding | number): boolean {
 	if (typeof padding === "number") {
 		return padding === 0;

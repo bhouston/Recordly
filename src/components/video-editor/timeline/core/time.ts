@@ -54,6 +54,12 @@ export function calculateAxisScale(
 	};
 }
 
+/**
+ * @requires Number.isFinite(durationSeconds) && Math.abs(durationSeconds) <= 1e9
+ * @ensures minimums: result.minItemDurationMs === 100 && result.minVisibleRangeMs === 300
+ * @ensures defaultInRange: result.defaultItemDurationMs >= result.minItemDurationMs && result.defaultItemDurationMs <= 30000
+ * @ensures noDuration: implies(durationSeconds <= 0, result.defaultItemDurationMs === 1000)
+ */
 export function calculateTimelineScale(durationSeconds: number): TimelineScaleConfig {
 	const totalMs = Math.max(0, Math.round(durationSeconds * 1000));
 	const minItemDurationMs = 100;
@@ -72,6 +78,10 @@ export function calculateTimelineScale(durationSeconds: number): TimelineScaleCo
 	};
 }
 
+/**
+ * @ensures whole: implies(totalMs > 0, result.start === 0 && result.end === totalMs)
+ * @ensures fallback: implies(!(totalMs > 0), result.start === 0 && result.end === 1000)
+ */
 export function createInitialRange(totalMs: number): Range {
 	if (totalMs > 0) {
 		return { start: 0, end: totalMs };
@@ -80,6 +90,11 @@ export function createInitialRange(totalMs: number): Range {
 	return { start: 0, end: FALLBACK_RANGE_MS };
 }
 
+/**
+ * @requires Math.abs(range.start) <= 1e10 && Math.abs(range.end) <= 1e10 && totalMs <= 1e10 && Math.abs(minimumSpanMs) <= 1e10 && factor >= 0 && factor <= 1000
+ * @requires Number.isFinite(totalMs)
+ * @ensures noDuration: implies(totalMs <= 0, result.start === range.start && result.end === range.end)
+ */
 export function scaleTimelineRange(
 	range: Range,
 	totalMs: number,
@@ -95,6 +110,12 @@ export function scaleTimelineRange(
 	return { start, end: start + scaledSpan };
 }
 
+/**
+ * @requires Math.abs(range.start) <= 1e10 && Math.abs(range.end) <= 1e10 && totalMs <= 1e10 && Math.abs(minimumSpanMs) <= 1e10
+ * @requires Number.isFinite(totalMs)
+ * @ensures wholeStaysWhole: implies(totalMs > 0 && range.start <= 0 && range.end >= previousTotalMs, result.start === 0 && result.end === totalMs)
+ * @ensures noDuration: implies(totalMs <= 0, result.start === 0 && result.end === 1000)
+ */
 export function resizeTimelineRange(
 	range: Range,
 	previousTotalMs: number,
@@ -111,6 +132,12 @@ export function resizeTimelineRange(
 	return scaleTimelineRange(range, totalMs, minimumSpanMs, 1);
 }
 
+/**
+ * @ensures pixels: implies(deltaMode === 0 && !Number.isNaN(delta), result === delta)
+ * @ensures oneLine: implies(deltaMode === 1 && delta === 1, result === 16)
+ * @ensures onePage: implies(deltaMode === 2 && delta === 1, result === 240)
+ * @ensures none: implies(delta === 0, result === 0)
+ */
 export function normalizeWheelDeltaToPixels(delta: number, deltaMode: number) {
 	if (deltaMode === 1) {
 		return delta * 16;

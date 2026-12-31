@@ -25,6 +25,13 @@ const CURSOR_SMOOTHING_MAX = 2;
 const CURSOR_SMOOTHING_LEGACY_MAX = 0.5;
 const DEFAULT_CURSOR_STIFFNESS_BOOST = 1.12;
 
+/**
+ * @ensures inRange: result >= 0.25 && result <= 3
+ * @ensures missing: implies(value === undefined, result === 1)
+ * @ensures keepsInside: implies(typeof value === "number" && value >= 0.25 && value <= 3, result === value)
+ * @ensures low: implies(typeof value === "number" && Number.isFinite(value) && value <= 0.25, result === 0.25)
+ * @ensures high: implies(typeof value === "number" && Number.isFinite(value) && value >= 3, result === 3)
+ */
 function clampSpringMultiplier(value: number | undefined) {
 	if (typeof value !== "number" || !Number.isFinite(value)) {
 		return 1;
@@ -43,6 +50,10 @@ function applyCursorSpringTuning(config: SpringConfig, tuning?: CursorSpringTuni
 	};
 }
 
+/**
+ * @ensures atRest: result.velocity === 0 && !result.initialized
+ * @ensures start: result.value === initialValue || Number.isNaN(initialValue)
+ */
 export function createSpringState(initialValue = 0): SpringState {
 	return {
 		value: initialValue,
@@ -60,6 +71,11 @@ export function resetSpringState(state: SpringState, initialValue?: number) {
 	state.initialized = false;
 }
 
+/**
+ * @ensures inRange: implies(Number.isFinite(deltaMs) && deltaMs > 0, result >= 1 && result <= 80)
+ * @ensures keepsInside: implies(deltaMs >= 1 && deltaMs <= 80, result === deltaMs)
+ * @ensures fallback: implies(!Number.isFinite(deltaMs) || deltaMs <= 0, result === fallbackMs || Number.isNaN(fallbackMs))
+ */
 export function clampDeltaMs(deltaMs: number, fallbackMs = 1000 / 60) {
 	if (!Number.isFinite(deltaMs) || deltaMs <= 0) {
 		return fallbackMs;
@@ -82,6 +98,11 @@ export function clampDeltaMs(deltaMs: number, fallbackMs = 1000 / 60) {
  * All time inputs are in seconds internally.
  */
 
+/**
+ * @ensures oneSecond: implies(ms === 1000, result === 1)
+ * @ensures zero: implies(ms === 0, result === 0)
+ * @ensures sign: implies(ms >= 0, result >= 0)
+ */
 function msToSec(ms: number) {
 	return ms / 1000;
 }

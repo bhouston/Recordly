@@ -96,6 +96,10 @@ export class SmoothedCursorState {
 		this.y += (targetY - this.y) * approach;
 	}
 
+	/**
+	 * @ensures stored: this.smoothingFactor === smoothingFactor || Number.isNaN(smoothingFactor)
+	 * @ensures position: this.x === old(this.x) || Number.isNaN(this.x)
+	 */
 	setSmoothingFactor(smoothingFactor: number): void {
 		this.smoothingFactor = smoothingFactor;
 	}

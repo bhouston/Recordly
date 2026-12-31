@@ -10,6 +10,12 @@ export interface DndEngineConfig {
 	hasOverlap: (newSpan: Span, excludeId?: string, rowId?: string) => boolean;
 }
 
+/**
+ * @requires Math.abs(span.end) <= 1e10 && Math.abs(span.start) <= 1e10 && config.totalMs >= 0 && config.totalMs <= 1e10 && Math.abs(config.minItemDurationMs) <= 1e10
+ * @ensures notBeforeStart: result.start >= 0
+ * @ensures startInside: implies(config.totalMs > 0, result.start <= config.totalMs)
+ * @ensures ordered: result.start <= result.end
+ */
 export function clampSpanToBounds(
 	span: Span,
 	config: Pick<DndEngineConfig, "totalMs" | "minItemDurationMs">,
@@ -31,6 +37,12 @@ export function clampSpanToBounds(
 	return { start, end: start + duration };
 }
 
+/**
+ * @requires Math.abs(candidate.end) <= 1e10 && Math.abs(candidate.start) <= 1e10 && config.totalMs >= 0 && config.totalMs <= 1e10 && Math.abs(config.minVisibleRangeMs) <= 1e10
+ * @ensures notBeforeStart: result.start >= 0
+ * @ensures inside: implies(config.totalMs > 0, result.end <= config.totalMs)
+ * @ensures ordered: result.start <= result.end
+ */
 export function clampRange(
 	candidate: Range,
 	config: Pick<DndEngineConfig, "totalMs" | "minVisibleRangeMs">,

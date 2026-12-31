@@ -78,6 +78,9 @@ export type CursorClickEffectStyle =
 	| "echo"
 	| "burst"
 	| ClickPulseStyle;
+/**
+ * @ensures result === (value === "ripple" || value === "ink")
+ */
 export function isClickPulse(value: unknown): value is ClickPulseStyle {
 	return value === "ripple" || value === "ink";
 }
@@ -89,6 +92,10 @@ export const DEFAULT_CURSOR_CLICK_EFFECT_SCALE = 1;
 export const DEFAULT_CURSOR_CLICK_EFFECT_OPACITY = 1;
 export const DEFAULT_CURSOR_CLICK_EFFECT_DURATION_MS = 600;
 
+/**
+ * @ensures known: implies(value === "none" || value === "spotlight" || value === "water-ripple" || value === "echo" || value === "burst" || value === "ripple" || value === "ink", result === value)
+ * @ensures unknownValue: implies(typeof value !== "string", result === fallback)
+ */
 export function normalizeCursorClickEffectStyle(
 	value: unknown,
 	fallback: CursorClickEffectStyle = DEFAULT_CURSOR_CLICK_EFFECT,
@@ -103,6 +110,11 @@ export function normalizeCursorClickEffectStyle(
 		: fallback;
 }
 
+/**
+ * @ensures notText: implies(typeof value !== "string", result === fallback)
+ * @ensures longColor: implies(value === "#112233", result === "#112233")
+ * @ensures notAColor: implies(value === "red", result === fallback)
+ */
 export function normalizeCursorClickEffectColor(
 	value: unknown,
 	fallback: string = DEFAULT_CURSOR_CLICK_EFFECT_COLOR,
@@ -162,7 +174,12 @@ export const DEFAULT_CURSOR_PER_BUTTON_CLICK_EFFECTS: CursorPerButtonClickEffect
 /** The settings used to draw one press. */
 export type ResolvedClickEffect = CursorClickEffectOverride;
 
-/** Recorded mouse button number (1 left, 2 right, 3 middle) to its per-button key. */
+/**
+ * Recorded mouse button number (1 left, 2 right, 3 middle) to its per-button key.
+ * @ensures left: implies(mouseButton === 1, result === null)
+ * @ensures right: result === "right" === (mouseButton === 2)
+ * @ensures middle: result === "middle" === (mouseButton === 3)
+ */
 export function getClickEffectButton(mouseButton: number): CursorClickEffectButton | null {
 	return mouseButton === 2 ? "right" : mouseButton === 3 ? "middle" : null;
 }
@@ -177,6 +194,11 @@ export function resolveClickEffectForButton(
 	return override ? { ...shared, ...override } : shared;
 }
 
+/**
+ * @requires min <= max && Math.abs(min) <= 1e9 && Math.abs(max) <= 1e9 && fallback >= min && fallback <= max
+ * @ensures inRange: result >= min && result <= max
+ * @ensures invalid: implies(typeof value !== "number", result === fallback)
+ */
 function normalizeRange(value: unknown, min: number, max: number, fallback: number) {
 	return typeof value === "number" && Number.isFinite(value)
 		? Math.min(max, Math.max(min, value))
@@ -405,6 +427,11 @@ export interface ClipRegion {
 	showSourceAudio?: boolean;
 }
 
+/**
+ * @requires Number.isFinite(clip.startMs)
+ * @ensures stored: implies(clip.sourceStartMs !== undefined && Number.isFinite(clip.sourceStartMs), result === clip.sourceStartMs)
+ * @ensures oldProject: implies(clip.sourceStartMs === undefined, result === clip.startMs)
+ */
 export function getClipSourceStartMs(clip: ClipRegion): number {
 	return clip.sourceStartMs !== undefined && Number.isFinite(clip.sourceStartMs)
 		? clip.sourceStartMs
@@ -429,6 +456,11 @@ export function getClipSourceEndMs(clip: ClipRegion): number {
 	return Math.round(start + displayDurationMs * speed);
 }
 
+/**
+ * @requires Number.isFinite(sourceDurationMs)
+ * @requires clips.every((clip) => Math.abs(clip.endMs) <= 1e12)
+ * @ensures noClips: implies(clips.length === 0 && sourceDurationMs <= 0, result === 0)
+ */
 export function getTimelineDurationMs(clips: ClipRegion[], sourceDurationMs: number): number {
 	const baseDurationMs = Math.max(0, Math.round(sourceDurationMs));
 	if (clips.length === 0) {
@@ -445,6 +477,11 @@ export function sortClipRegions(clips: ClipRegion[]): ClipRegion[] {
 	return [...clips].sort((left, right) => left.startMs - right.startMs);
 }
 
+/**
+ * @ensures positive: result > 0 && Number.isFinite(result)
+ * @ensures keepsValid: implies(clip.speed > 0 && Number.isFinite(clip.speed), result === clip.speed)
+ * @ensures invalid: implies(!(clip.speed > 0) || !Number.isFinite(clip.speed), result === 1)
+ */
 function getSafeClipSpeed(clip: ClipRegion) {
 	return Number.isFinite(clip.speed) && clip.speed > 0 ? clip.speed : 1;
 }
@@ -641,10 +678,16 @@ export interface AnnotationTextStyle {
 	borderRadius: number;
 }
 
+/**
+ * @ensures fallbackFont: result.endsWith("sans-serif")
+ */
 function getDefaultAnnotationFontFamily() {
 	return '"SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif';
 }
 
+/**
+ * @ensures fallbackFont: result.endsWith("sans-serif")
+ */
 export function getDefaultCaptionFontFamily() {
 	return '"SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif';
 }
@@ -765,6 +808,12 @@ export interface AudioRegion {
 	trackIndex?: number;
 }
 
+/**
+ * @requires Math.abs(region.startMs) <= 1e12 && (region.sourceStartMs === undefined || Math.abs(region.sourceStartMs) <= 1e12)
+ * @ensures notNegative: result >= 0
+ * @ensures untrimmed: implies(region.sourceStartMs === undefined && region.startMs >= 0, result === region.startMs)
+ * @ensures notLater: implies(region.startMs >= 0 && region.sourceStartMs !== undefined && region.sourceStartMs >= 0, result <= region.startMs)
+ */
 export function getAudioRegionEarliestStartMs(
 	region: Pick<AudioRegion, "startMs" | "sourceStartMs">,
 ): number {
@@ -916,6 +965,11 @@ export const ZOOM_DEPTH_SCALES: Record<ZoomDepth, number> = {
 export const DEFAULT_ZOOM_DEPTH: ZoomDepth = 3;
 export const DEFAULT_AUTO_ZOOM_DEPTH: ZoomDepth = DEFAULT_ZOOM_DEPTH;
 
+/**
+ * @ensures inFrame: result.cx >= 0 && result.cx <= 1 && result.cy >= 0 && result.cy <= 1
+ * @ensures unchanged: implies(focus.cx > 0 && focus.cx <= 1, result.cx === focus.cx)
+ * @ensures unknownCenter: implies(Number.isNaN(focus.cy), result.cy === 0.5)
+ */
 export function clampFocusToDepth(focus: ZoomFocus, _depth: ZoomDepth): ZoomFocus {
 	return {
 		cx: clamp(focus.cx, 0, 1),
@@ -923,6 +977,14 @@ export function clampFocusToDepth(focus: ZoomFocus, _depth: ZoomDepth): ZoomFocu
 	};
 }
 
+/**
+ * @requires min <= max && Math.abs(min) <= 1e9 && Math.abs(max) <= 1e9
+ * @ensures inRange: result >= min - 1e-6 && result <= max + 1e-6
+ * @ensures unknown: implies(Number.isNaN(value), result === (min + max) / 2)
+ * @ensures keepsInside: implies(min <= value && value <= max, result === value)
+ * @ensures low: implies(value < min, result === min)
+ * @ensures high: implies(value > max, result === max)
+ */
 function clamp(value: number, min: number, max: number) {
 	if (Number.isNaN(value)) return (min + max) / 2;
 	return Math.min(max, Math.max(min, value));

@@ -34,14 +34,29 @@ const KEYFRAME_INTERVAL_SECONDS: Record<ExportEncodingMode, number> = {
 	quality: 2.5,
 };
 
+/**
+ * @ensures given: implies(encodingMode !== undefined, result === encodingMode)
+ * @ensures fallback: implies(encodingMode === undefined, result === "balanced")
+ */
 function normalizeEncodingMode(encodingMode?: ExportEncodingMode): ExportEncodingMode {
 	return encodingMode ?? DEFAULT_ENCODING_MODE;
 }
 
+/**
+ * @requires min <= max
+ * @ensures inRange: implies(!Number.isNaN(value), result >= min && result <= max)
+ * @ensures keepsInside: implies(min <= value && value <= max, result === value)
+ * @ensures low: implies(value < min, result === min)
+ * @ensures high: implies(value > max, result === max)
+ */
 function clamp(value: number, min: number, max: number): number {
 	return Math.min(Math.max(value, min), max);
 }
 
+/**
+ * @ensures atLeastOne: result >= 1
+ * @ensures given: implies(hardwareConcurrency === 8, result === 8)
+ */
 function getEffectiveHardwareConcurrency(hardwareConcurrency?: number): number {
 	if (typeof hardwareConcurrency === "number" && Number.isFinite(hardwareConcurrency)) {
 		return Math.max(1, Math.floor(hardwareConcurrency));
@@ -58,6 +73,11 @@ function getEffectiveHardwareConcurrency(hardwareConcurrency?: number): number {
 	return 8;
 }
 
+/**
+ * @requires width <= 100000 && height <= 100000 && frameRate <= 1000
+ * @ensures baseline: implies(width === 1280 && height === 720 && frameRate === 60, result === 1)
+ * @ensures fullHd: implies(width === 1920 && height === 1080 && frameRate === 60, result === 2.25)
+ */
 function getRelativePixelRate(width: number, height: number, frameRate: number): number {
 	return (
 		(Math.max(1, width) * Math.max(1, height) * Math.max(1, frameRate)) /
@@ -103,6 +123,11 @@ export function getWebCodecsEncodeQueueLimit(
 	);
 }
 
+/**
+ * @requires frameRate === 24 || frameRate === 30 || frameRate === 60
+ * @ensures fast: implies(encodingMode === "fast" && frameRate === 30, result === 120)
+ * @ensures byDefault: implies(encodingMode === undefined && frameRate === 30, result === 90)
+ */
 export function getWebCodecsKeyFrameInterval(
 	frameRate: number,
 	encodingMode?: ExportEncodingMode,
@@ -113,10 +138,17 @@ export function getWebCodecsKeyFrameInterval(
 
 // A single 4K RGBA surface costs ~32 MiB before the decoder and GPU copies.
 // Keep space for frame reordering on quality and native H.264 encoders.
+/**
+ * @ensures definition: result === (width * height >= 8294400)
+ */
 function isUhdExport({ width, height }: { width: number; height: number }): boolean {
 	return width * height >= 3840 * 2160;
 }
 
+/**
+ * @ensures uhd: implies(size.width === 3840 && size.height === 2160, result === 16)
+ * @ensures fullHd: implies(size.width === 1920 && size.height === 1080, result === 64)
+ */
 export function getNativeH264QueueLimit(size: { width: number; height: number }): number {
 	return isUhdExport(size) ? 16 : 64;
 }

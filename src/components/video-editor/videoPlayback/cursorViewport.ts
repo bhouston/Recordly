@@ -18,6 +18,13 @@ export interface ProjectedCursorPosition {
 	visible: boolean;
 }
 
+/**
+ * @requires !Number.isNaN(position.cx) && !Number.isNaN(position.cy)
+ * @ensures noCrop: implies(sourceCrop === undefined, result.visible && result.cx === position.cx && result.cy === position.cy)
+ * @ensures emptyCrop: implies(sourceCrop !== undefined && (sourceCrop.width <= 0 || sourceCrop.height <= 0), !result.visible && result.cx === position.cx && result.cy === position.cy)
+ * @ensures visibleInside: implies(sourceCrop !== undefined && result.visible, result.cx >= -0.000001 && result.cx <= 1.000001 && result.cy >= -0.000001 && result.cy <= 1.000001)
+ * @ensures hiddenOutside: implies(sourceCrop !== undefined && sourceCrop.width > 0 && sourceCrop.height > 0 && (result.cx < -0.000001 || result.cx > 1.000001 || result.cy < -0.000001 || result.cy > 1.000001), !result.visible)
+ */
 export function projectCursorPositionToViewport(
 	position: { cx: number; cy: number },
 	sourceCrop?: CropRegion,

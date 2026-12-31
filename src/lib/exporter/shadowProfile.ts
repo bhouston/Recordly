@@ -23,6 +23,12 @@ export const WEBCAM_SHADOW_LAYER_PROFILES: ReadonlyArray<ShadowLayerProfile> = O
 	})),
 );
 
+/**
+ * @ensures inRange: result >= 0 && result <= 2
+ * @ensures full: implies(value === 0.5, result === 1)
+ * @ensures invalid: implies(!Number.isFinite(value) || value <= 0, result === 0)
+ * @ensures highest: implies(Number.isFinite(value) && value >= 1, result === 2)
+ */
 export function getVideoShadowStrength(value: number): number {
 	// 50% now matches the original full-strength profile; 100% has twice the reach/density.
 	return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0)) * 2;
@@ -52,6 +58,11 @@ export function getVideoShadowFilter(viewportScale: number, value: number): stri
 	);
 }
 
+/**
+ * @ensures inRange: result >= 0 && result <= 1
+ * @ensures highest: implies(Number.isFinite(value) && value >= 0.5, result === 1)
+ * @ensures invalid: implies(!Number.isFinite(value) || value <= 0, result === 0)
+ */
 export function getWebcamShadowStrength(value: number): number {
 	return Math.min(1, Math.max(0, Number.isFinite(value) ? value * 2 : 0));
 }
@@ -64,6 +75,12 @@ export function getWebcamShadowFilter(shadowSize: number, value: number): string
 	);
 }
 
+/**
+ * @requires blur <= 1e6 && Math.abs(offsetY) <= 1e6
+ * @ensures noShadow: implies(blur === 0 && offsetY === 0, result === 0)
+ * @ensures roomForOffset: implies(blur >= 0, result >= Math.abs(offsetY))
+ * @ensures whole: Number.isInteger(result) && result >= 0
+ */
 export function getShadowFilterPadding(blur: number, offsetY: number): number {
 	return Math.ceil(Math.max(0, blur * 3 + Math.abs(offsetY)));
 }

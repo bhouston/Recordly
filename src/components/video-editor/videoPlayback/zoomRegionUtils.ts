@@ -40,6 +40,11 @@ function connectionKey(pair: ConnectedRegionPair) {
 	return `${pair.currentRegion.id}:${pair.nextRegion.id}:${pair.transitionStart}`;
 }
 
+/**
+ * @ensures given: implies(value !== undefined && Number.isFinite(value), result >= 1 && result >= value)
+ * @ensures keepsInside: implies(value !== undefined && Number.isFinite(value) && value >= 1, result === value)
+ * @ensures missing: implies(value === undefined && !Number.isNaN(fallback), result === fallback)
+ */
 function positiveDuration(value: number | undefined, fallback: number) {
 	return Number.isFinite(value) ? Math.max(1, value!) : fallback;
 }

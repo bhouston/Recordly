@@ -111,6 +111,10 @@ export async function getNativeMacWindowsFrontToBack(options?: {
 	}
 }
 
+/**
+ * @ensures missing: implies(source === null || source === undefined, result === null)
+ * @ensures visibleArea: result === null || (result.width > 0 && result.height > 0 && Number.isFinite(result.x) && Number.isFinite(result.y))
+ */
 export function getWindowBoundsFromNativeSource(
 	source?: NativeMacWindowSource | null,
 ): WindowBounds | null {

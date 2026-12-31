@@ -127,6 +127,11 @@ export function getCursorIdleIntervals(
 	return intervals;
 }
 
+/**
+ * @ensures startsAtZero: implies(value <= 0, result === 0)
+ * @ensures endsAtOne: implies(value >= 1, result === 1)
+ * @ensures middle: implies(value === 0.5, result === 0.5)
+ */
 export function cursorFadeProgress(value: number) {
 	const progress = Math.min(1, Math.max(0, value));
 	return progress * progress * (3 - 2 * progress);
@@ -162,6 +167,12 @@ export function getCursorIdleOpacity(
 	return intervalOpacity(idle) * (previous ? intervalOpacity(previous) : 1);
 }
 
+/**
+ * @requires Number.isFinite(cursorHeight)
+ * @ensures hidden: implies(opacity <= 0, result === 0)
+ * @ensures visible: implies(opacity === 1, result === 0)
+ * @ensures inBetween: implies(opacity > 0 && opacity <= 1 && cursorHeight >= 0, result >= 0)
+ */
 export function getCursorIdleBlurPx(opacity: number, cursorHeight: number): number {
 	// Match the captions' blur relative to the size of the artwork.
 	return opacity > 0 ? (1 - opacity) * cursorHeight * 0.18 : 0;

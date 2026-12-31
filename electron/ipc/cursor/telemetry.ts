@@ -41,6 +41,13 @@ import { getScreen, getTelemetryPathForVideo } from "../utils";
 
 let activeRecordingMarkers: CursorTelemetryPoint[] = [];
 
+/**
+ * @requires !Number.isNaN(value) && min <= max
+ * @ensures inRange: result >= min && result <= max
+ * @ensures keepsInside: implies(min <= value && value <= max, result === value)
+ * @ensures low: implies(value < min, result === min)
+ * @ensures high: implies(value > max, result === max)
+ */
 export function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
 }
@@ -363,6 +370,10 @@ export function getNormalizedCursorPoint() {
 	return { cx, cy };
 }
 
+/**
+ * @ensures missing: implies(event === null || event === undefined, result === null)
+ * @ensures finite: result === null || (Number.isFinite(result.x) && Number.isFinite(result.y))
+ */
 export function getHookCursorScreenPoint(
 	event:
 		| {

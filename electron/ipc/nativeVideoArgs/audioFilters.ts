@@ -5,6 +5,10 @@ import {
 	type NativeVideoExportEditedTrackSegment,
 } from "./types";
 
+/**
+ * @requires Number.isFinite(milliseconds)
+ * @ensures notEmpty: result.length >= 1
+ */
 export function formatFfmpegSeconds(milliseconds: number): string {
 	return (milliseconds / 1000).toFixed(3);
 }
@@ -113,6 +117,13 @@ export function buildEditedTrackSourceAudioFilter(
 	return filterParts.join(";");
 }
 
+/**
+ * @ensures missing: implies(mimeType === undefined || mimeType === null || mimeType === "", result === ".webm")
+ * @ensures wav: implies(mimeType === "audio/wav", result === ".wav")
+ * @ensures mp4: implies(mimeType === "audio/mp4", result === ".m4a")
+ * @ensures ogg: implies(mimeType === "audio/ogg", result === ".ogg")
+ * @ensures dotted: result.startsWith(".")
+ */
 export function getEditedAudioExtension(mimeType?: string | null): string {
 	if (!mimeType) {
 		return ".webm";

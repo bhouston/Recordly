@@ -59,6 +59,12 @@ export function isVideoEncoderProbeTimeout(error: unknown): error is DOMExceptio
 	return error instanceof DOMException && error.name === "TimeoutError";
 }
 
+/**
+ * @requires value <= 1e12
+ * @ensures atLeastTwo: result >= 2
+ * @ensures even: result % 2 === 0
+ * @ensures notLarger: implies(value >= 2, result <= value && result > value - 2)
+ */
 function normalizeEvenDimension(value: number): number {
 	return Math.max(2, Math.floor(value / 2) * 2);
 }
@@ -73,6 +79,11 @@ function buildEncoderSupportCacheKey(options: ResolveMp4EncoderPathOptions): str
 	].join(":");
 }
 
+/**
+ * @requires width >= 0 && width <= 100000 && height >= 0 && height <= 100000 && scale >= 0 && scale <= 1
+ * @ensures even: result.width >= 2 && result.height >= 2 && result.width % 2 === 0 && result.height % 2 === 0
+ * @ensures fullSize: implies(scale === 1 && width === 1920 && height === 1080, result.width === 1920 && result.height === 1080)
+ */
 function scaleDimensions(
 	width: number,
 	height: number,

@@ -63,6 +63,9 @@ export async function loadNativeStaticLayoutVideoInfo(
 	}
 }
 
+/**
+ * @ensures full: implies(session.config.cropRegion.x === 0 && session.config.cropRegion.y === 0 && session.config.cropRegion.width === 1 && session.config.cropRegion.height === 1, result)
+ */
 export function isDefaultCropRegion(session: CropSession, _hooks: unknown): boolean {
 	const crop = session.config.cropRegion;
 	const epsilon = 0.0001;

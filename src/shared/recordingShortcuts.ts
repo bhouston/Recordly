@@ -1,5 +1,10 @@
 export const RECORD_SHORTCUTS_SETTING = "recordly.recording.shortcutCommands";
 // Only a confirmed missing preference gets the default. Fail closed on read errors.
+/**
+ * @ensures unreadable: implies(setting === undefined, !result)
+ * @ensures missingPreference: implies(setting !== undefined && !setting.found, result)
+ * @ensures stored: implies(setting !== undefined && setting.found, result === (setting.value === true))
+ */
 export function shouldRecordShortcuts(setting: { found: boolean; value: unknown } | undefined) {
 	return setting !== undefined && (!setting.found || setting.value === true);
 }

@@ -1,13 +1,25 @@
 export const MAX_IN_MEMORY_EXPORT_BYTES = 0x7fffffff;
 
+/**
+ * @ensures result === extension.trim().toLowerCase()
+ */
 export function normalizeExportExtension(extension: string): string {
 	return extension.trim().toLowerCase();
 }
 
+/**
+ * @ensures twoGigabytes: implies(byteLength >= 2147483648, result)
+ * @ensures fits: implies(byteLength <= 2147483647, !result)
+ */
 export function isExportTooLargeForInMemorySave(byteLength: number): boolean {
 	return byteLength > MAX_IN_MEMORY_EXPORT_BYTES;
 }
 
+/**
+ * @ensures tooLarge: implies(blobSize >= 2147483648, !result)
+ * @ensures mp4StaysOnDisk: implies(hasExportStreamApi && extension === "mp4", !result)
+ * @ensures noStreamApi: implies(!hasExportStreamApi && blobSize <= 2147483647, result)
+ */
 export function canUseInMemoryExportSaveFallback({
 	blobSize,
 	extension,
@@ -30,6 +42,10 @@ export function canUseInMemoryExportSaveFallback({
 	return true;
 }
 
+/**
+ * @ensures namesReason: implies(blobSize >= 2147483648, result.includes("too large"))
+ * @ensures asksToRetry: result.endsWith(".") && result.startsWith("The ")
+ */
 export function describeBlockedInMemoryExportSave({
 	blobSize,
 	extension,

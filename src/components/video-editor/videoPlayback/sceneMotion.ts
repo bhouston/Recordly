@@ -35,6 +35,10 @@ const connectedCameras = new WeakMap<
  * Decide how the preview camera should react to the current transport state.
  * A plain pause must preserve the last composed frame; recomputing the projected
  * target there causes the image to jump as soon as the user presses Space.
+ * @ensures seeking: implies(isSeeking || shouldSnapPausedFrame, result === "snap")
+ * @ensures classic: implies(isPlaying && zoomClassicMode, result === "snap")
+ * @ensures playing: implies(isPlaying && !zoomClassicMode && !isSeeking && !shouldSnapPausedFrame, result === "spring")
+ * @ensures paused: implies(!isPlaying && !isSeeking && !shouldSnapPausedFrame, result === "preserve")
  */
 export function resolvePreviewMotionMode({
 	isPlaying,
@@ -54,7 +58,13 @@ export function resolvePreviewMotionMode({
 	return isPlaying ? "spring" : "preserve";
 }
 
-/** Match export's one-composition-per-media-frame behavior. */
+/**
+ * Match export's one-composition-per-media-frame behavior.
+ * @ensures seeking: implies(isSeeking === true, !result)
+ * @ensures preserved: implies(motionMode === "preserve" && hasPendingNeutralFrame !== true, !result)
+ * @ensures nothingNew: implies(!contentTimeChanged && !shouldSnapPausedFrame, !result)
+ * @ensures newFrame: implies(isSeeking !== true && motionMode !== "preserve" && (contentTimeChanged || shouldSnapPausedFrame), result)
+ */
 export function shouldComposePreviewFrame({
 	motionMode,
 	isSeeking = false,

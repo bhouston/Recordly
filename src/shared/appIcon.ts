@@ -2,6 +2,12 @@ export function isChristmasIconSeason(now = new Date()) {
 	return now.getMonth() === 11 && now.getDate() >= 20;
 }
 
+/**
+ * @ensures png: result.endsWith(".png")
+ * @ensures mac: implies(platform === "darwin" && !christmas && size === 512, result === "recordlymac-512.png")
+ * @ensures other: implies(platform === "linux" && !christmas && size === 32, result === "recordly-32.png")
+ * @ensures december: implies(christmas, result.startsWith("recordly-december-"))
+ */
 export function appIconFilename(platform: string, christmas: boolean, size: 32 | 128 | 512 = 512) {
 	if (christmas) {
 		const variant = platform === "darwin" ? "mac" : platform === "win32" ? "windows" : "linux";

@@ -16,6 +16,12 @@ export function buildSourceSidecarPathCandidates(
 	return SOURCE_SIDECAR_EXTENSIONS.map((extension) => `${dir}${baseName}.${suffix}${extension}`);
 }
 
+/**
+ * @ensures nothing: implies(sourceAudioPeaks === null && micSidecarPeaks === null && systemSidecarPeaks === null, result.length === 0)
+ * @ensures atMostTwo: result.length <= 2
+ * @ensures both: implies(micSidecarPeaks !== null && systemSidecarPeaks !== null, result.length === 2)
+ * @ensures onlySource: implies(sourceAudioPeaks !== null && micSidecarPeaks === null && systemSidecarPeaks === null, result.length === 1)
+ */
 export function buildTimelineSourceAudioTracks({
 	sourceAudioPeaks,
 	micSidecarPeaks,

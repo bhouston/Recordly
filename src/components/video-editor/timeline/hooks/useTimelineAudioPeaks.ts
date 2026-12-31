@@ -8,6 +8,12 @@ import type { AudioPeaksData } from "../core/timelineTypes";
 
 const EMPTY_FALLBACK_RESOURCES: string[] = [];
 
+/**
+ * @ensures six: result.length === 6
+ * @ensures systemFirst: result[0].endsWith(".system.wav")
+ * @ensures micSecond: result[1].endsWith(".mic.wav")
+ * @ensures folder: implies(sourcePath === "/a/b.mp4", result[0] === "/a/b.system.wav" && result[5] === "/a/b.mic.webm")
+ */
 function buildSidecarAudioCandidates(sourcePath: string): string[] {
 	const normalized = sourcePath.replace(/\\/g, "/");
 	const lastSlash = normalized.lastIndexOf("/");

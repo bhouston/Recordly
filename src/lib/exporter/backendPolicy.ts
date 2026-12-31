@@ -2,6 +2,12 @@ import type { ExportBackendPreference, ExportRenderBackend } from "./types";
 
 export type LightningRuntimePlatform = "darwin" | "win32" | "linux" | "unknown";
 
+/**
+ * @ensures missing: implies(platformHint === null || platformHint === undefined || platformHint === "", result === "unknown")
+ * @ensures windows: implies(platformHint === "Win32", result === "win32")
+ * @ensures mac: implies(platformHint === "MacIntel", result === "darwin")
+ * @ensures linux: implies(platformHint === "Linux x86_64", result === "linux")
+ */
 export function normalizeLightningRuntimePlatform(
 	platformHint: string | null | undefined,
 ): LightningRuntimePlatform {
@@ -24,10 +30,17 @@ export function normalizeLightningRuntimePlatform(
 	return "unknown";
 }
 
+/**
+ * @ensures result === (_platform !== "linux" && _platform !== "unknown")
+ */
 export function shouldPreferNativeAutoBackend(_platform: LightningRuntimePlatform): boolean {
 	return _platform === "darwin" || _platform === "win32";
 }
 
+/**
+ * @ensures noBreezeRouteOnMac: implies(platform === "darwin", result !== "breeze")
+ * @ensures otherwiseKept: implies(platform !== "darwin" || preference !== "breeze", result === preference)
+ */
 export function resolveLightningBackendPreference(
 	platform: LightningRuntimePlatform,
 	preference: ExportBackendPreference,
@@ -54,6 +67,9 @@ export interface LightningExportRoutePlan {
 // leave Lightning at "Preparing export..." before the stable streaming fallback.
 const WINDOWS_AUTO_STATIC_LAYOUT_FIRST_ENABLED = false;
 
+/**
+ * @ensures disabled: !result
+ */
 export function shouldPreferNativeStaticLayoutBeforeBreeze(
 	platform: LightningRuntimePlatform,
 	backendPreference: ExportBackendPreference,
@@ -159,6 +175,9 @@ export function planLightningExportRoutes(options: {
 	return { selectedRoute: "webcodecs", decisions };
 }
 
+/**
+ * @ensures result === "webgl"
+ */
 export function getDefaultLightningRenderBackend(): ExportRenderBackend {
 	return "webgl";
 }

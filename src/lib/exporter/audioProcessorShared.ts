@@ -18,6 +18,11 @@ export const OFFLINE_ENCODE_CHUNK_FRAMES = 1024;
 export const OFFLINE_CHUNK_DURATION_SEC = 30;
 export const MAX_CODEC_PRIMING_OFFSET_US = 45_000;
 
+/**
+ * @ensures negative: implies(firstChunkTimestampUs < 0, result === firstChunkTimestampUs)
+ * @ensures notNegative: implies(firstChunkTimestampUs >= 0, result === firstChunkTimestampUs || result === 0)
+ * @ensures limited: result <= MAX_CODEC_PRIMING_OFFSET_US
+ */
 export function resolveAudioTimestampOffsetUs(firstChunkTimestampUs: number): number {
 	if (firstChunkTimestampUs < 0) {
 		return firstChunkTimestampUs;
@@ -79,6 +84,11 @@ export function resolveSourceTrackGain(
 	return Math.max(0, Math.min(2, settings.volume * normalizeGain));
 }
 
+/**
+ * @ensures microphone: implies(audioPath === "/recordings/take.mic.wav", result === "mic")
+ * @ensures system: implies(audioPath === "/recordings/take.system.wav", result === "system")
+ * @ensures recording: implies(audioPath === "/recordings/take.mp4", result === "mixed")
+ */
 export function getSourceTrackIdFromPath(audioPath: string): SourceTrackId {
 	const normalized = audioPath.toLowerCase();
 	const filename = normalized.split(/[\\/]/).pop() ?? normalized;

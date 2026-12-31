@@ -5,10 +5,18 @@ import type {
 	WhisperJsonToken,
 } from "../types";
 
+/**
+ * @ensures result === (typeof value === "number" && Number.isFinite(value))
+ */
 function isFiniteNumber(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value);
 }
 
+/**
+ * @ensures noWords: implies(words.length === 0, result === "")
+ * @ensures oneWord: implies(words.length === 1, result === words[0].text.trim())
+ * @ensures trimmed: result === result.trim()
+ */
 export function buildCaptionTextFromWords(words: CaptionWordPayload[]): string {
 	return words
 		.map((word, index) => `${index > 0 && word.leadingSpace ? " " : ""}${word.text}`)
@@ -152,6 +160,9 @@ export function parseWhisperJsonCues(content: string): CaptionCuePayload[] {
 	}
 }
 
+/**
+ * @ensures notATime: implies(value === "", result === null)
+ */
 export function parseSrtTimestamp(value: string): number | null {
 	const match = value.trim().match(/^(\d{2}):(\d{2}):(\d{2}),(\d{3})$/);
 	if (!match) {

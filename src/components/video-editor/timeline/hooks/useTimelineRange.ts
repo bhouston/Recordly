@@ -33,6 +33,13 @@ export interface TimelineWheelPanDeltaInput {
 	canScrollVertically?: boolean;
 }
 
+/**
+ * @ensures zooming: implies((ctrlKey || metaKey) && !shiftKey, result === 0)
+ * @ensures sideways: implies(!ctrlKey && !metaKey && deltaX !== 0 && !Number.isNaN(deltaX) && deltaMode === 0, result === deltaX)
+ * @ensures scrollsRows: implies(deltaX === 0 && !shiftKey && canScrollVertically, result === 0)
+ * @ensures shifted: implies(deltaX === 0 && shiftKey && deltaMode === 0 && !Number.isNaN(deltaY), result === deltaY)
+ * @ensures noRows: implies(deltaX === 0 && !ctrlKey && !metaKey && !canScrollVertically && deltaMode === 0 && !Number.isNaN(deltaY), result === deltaY)
+ */
 export function resolveTimelineWheelPanDeltaPx({
 	deltaX,
 	deltaY,

@@ -25,6 +25,12 @@ export const INITIAL_FINALIZATION_PROGRESS_STATE: FinalizationProgressState = {
 	lastAudioProgress: -1,
 };
 
+/**
+ * @ensures notAudio: implies(workload !== "audio", result === 600000)
+ * @ensures unknownDuration: implies(effectiveDurationSec === undefined || effectiveDurationSec === null, result === 600000)
+ * @ensures longExport: implies(workload === "audio" && typeof effectiveDurationSec === "number" && effectiveDurationSec === 4200, result === 2700000)
+ * @ensures inRange: result >= 600000 && result <= 2700000
+ */
 export function getExportFinalizationTimeoutMs({
 	effectiveDurationSec,
 	workload = "default",
@@ -51,6 +57,10 @@ export function getExportFinalizationTimeoutMs({
 	return Math.min(adaptiveTimeoutMs, MAX_AUDIO_FINALIZATION_TIMEOUT_MS);
 }
 
+/**
+ * @ensures inRange: result >= 90000 && result <= 300000
+ * @ensures notAudio: implies(workload !== "audio", result === 150000)
+ */
 export function getExportFinalizationIdleTimeoutMs({
 	effectiveDurationSec,
 	workload = "default",
@@ -72,6 +82,14 @@ export function getExportFinalizationIdleTimeoutMs({
 	);
 }
 
+/**
+ * @requires !Number.isNaN(state.lastRenderProgress) && !Number.isNaN(state.lastAudioProgress)
+ * @ensures neverBack: result.lastRenderProgress >= state.lastRenderProgress && result.lastAudioProgress >= state.lastAudioProgress
+ * @ensures renderBound: implies(state.lastRenderProgress <= 100, result.lastRenderProgress <= 100)
+ * @ensures audioBound: implies(state.lastAudioProgress <= 1, result.lastAudioProgress <= 1)
+ * @ensures progress: result.progressed === (result.lastRenderProgress !== state.lastRenderProgress || result.lastAudioProgress !== state.lastAudioProgress)
+ * @ensures renderSeen: implies(renderProgress >= 0 && renderProgress <= 100, result.lastRenderProgress >= renderProgress)
+ */
 export function advanceFinalizationProgress({
 	renderProgress,
 	audioProgress,

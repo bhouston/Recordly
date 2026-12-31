@@ -127,6 +127,10 @@ export function toErrorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error ?? "Unknown renderer init error");
 }
 
+/**
+ * @ensures none: implies(attempts.length === 0, result === "No supported Pixi export backend was available. Attempted: ")
+ * @ensures introduction: result.startsWith("No supported Pixi export backend was available. Attempted: ")
+ */
 export function summarizeRendererAttempts(attempts: readonly PixiRendererAttempt[]): string {
 	const details = attempts.map((attempt) => `${attempt.backend}: ${attempt.message}`).join(" | ");
 	return `No supported Pixi export backend was available. Attempted: ${details}`;

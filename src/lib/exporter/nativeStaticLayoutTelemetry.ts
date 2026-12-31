@@ -38,10 +38,19 @@ const CURSOR_POSITION_EPSILON = 0.00001;
 const DEFAULT_CLICK_BOUNCE = 1;
 const DEFAULT_CLICK_BOUNCE_DURATION_MS = 350;
 
+/**
+ * @ensures inRange: implies(!Number.isNaN(value), result >= 0 && result <= 1)
+ * @ensures keepsInside: implies(value > 0 && value <= 1, result === value)
+ * @ensures low: implies(value <= 0, result === 0)
+ * @ensures high: implies(value >= 1, result === 1)
+ */
 function clampUnit(value: number) {
 	return Math.min(1, Math.max(0, value));
 }
 
+/**
+ * @ensures result === (sample.interactionType === "click" || sample.interactionType === "double-click" || sample.interactionType === "right-click" || sample.interactionType === "middle-click")
+ */
 function isCursorInteractionSample(sample: NativeStaticLayoutCursorTelemetrySample) {
 	return (
 		sample.interactionType === "click" ||

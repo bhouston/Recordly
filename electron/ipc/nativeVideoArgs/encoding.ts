@@ -14,6 +14,10 @@ import {
 const SRGB_TRANSFER = "iec61966-2-1";
 const SRGB_TRANSFER_CHARACTERISTICS = 13;
 
+/**
+ * @requires Number.isInteger(width) && Number.isInteger(height) && width >= 0 && height >= 0 && width <= 32768 && height <= 32768
+ * @ensures fourPerPixel: result === 4 * (width * height)
+ */
 export function getNativeVideoInputByteSize(width: number, height: number): number {
 	return width * height * NATIVE_EXPORT_INPUT_BYTES_PER_PIXEL;
 }
@@ -31,6 +35,10 @@ export function parseAvailableFfmpegEncoders(stdout: string): Set<string> {
 	return encoders;
 }
 
+/**
+ * @ensures softwareLast: result.length >= 1 && result[result.length - 1] === "libx264"
+ * @ensures mac: implies(platform === "darwin", result[0] === "h264_videotoolbox")
+ */
 export function getPreferredNativeVideoEncoders(platform: string): string[] {
 	switch (platform) {
 		case "darwin":
@@ -44,6 +52,12 @@ export function getPreferredNativeVideoEncoders(platform: string): string[] {
 	}
 }
 
+/**
+ * @ensures preset: result.length >= 2 && result[0] === "-preset"
+ * @ensures fast: implies(encodingMode === "fast", result[1] === "ultrafast")
+ * @ensures quality: implies(encodingMode === "quality", result[1] === "slow")
+ * @ensures balanced: implies(encodingMode === "balanced", result[1] === "medium")
+ */
 export function getLibx264ModeArgs(encodingMode: NativeExportEncodingMode): string[] {
 	switch (encodingMode) {
 		case "fast":
@@ -56,6 +70,10 @@ export function getLibx264ModeArgs(encodingMode: NativeExportEncodingMode): stri
 	}
 }
 
+/**
+ * @requires Number.isFinite(bitrate) && bitrate <= 1e12
+ * @ensures options: result.length === 6 && result[0] === "-b:v" && result[2] === "-maxrate" && result[4] === "-bufsize"
+ */
 export function getBitrateArgs(bitrate: number): string[] {
 	const effectiveBitrate = Math.max(1_500_000, Math.round(bitrate));
 	const maxRate = Math.max(effectiveBitrate, Math.round(effectiveBitrate * 1.2));
@@ -71,6 +89,10 @@ export function getBitrateArgs(bitrate: number): string[] {
 	];
 }
 
+/**
+ * @ensures preset: result.length >= 4 && result[0] === "-preset" && result[1] === "p1" && result[2] === "-tune"
+ * @ensures tune: result[3] === (encodingMode === "quality" ? "hq" : encodingMode === "balanced" ? "ll" : "ull")
+ */
 export function getNvencStaticLayoutModeArgs(encodingMode: NativeExportEncodingMode): string[] {
 	const lowLatencyRateControlArgs = [
 		"-rc",
@@ -93,12 +115,22 @@ export function getNvencStaticLayoutModeArgs(encodingMode: NativeExportEncodingM
 	}
 }
 
+/**
+ * @ensures prefix: result.startsWith("0x")
+ * @ensures notAColor: implies(value === "", result === "0x101010")
+ */
 export function formatFfmpegColor(value: string): string {
 	const trimmed = value.trim();
 	const match = trimmed.match(/^#?([0-9a-f]{6})$/i);
 	return match ? `0x${match[1].toLowerCase()}` : "0x101010";
 }
 
+/**
+ * @ensures inRange: result >= 0 && result <= 1
+ * @ensures keepsInside: implies(value > 0 && value <= 1, result === value)
+ * @ensures invalid: implies(!Number.isFinite(value) || value <= 0, result === 0)
+ * @ensures high: implies(Number.isFinite(value) && value >= 1, result === 1)
+ */
 export function clampUnitInterval(value: number): number {
 	if (!Number.isFinite(value)) {
 		return 0;
@@ -107,6 +139,10 @@ export function clampUnitInterval(value: number): number {
 	return Math.min(1, Math.max(0, value));
 }
 
+/**
+ * @ensures whole: implies(value === 3, result === "3")
+ * @ensures zero: implies(value === 0, result === "0")
+ */
 export function formatFfmpegNumber(value: number): string {
 	return Number.isInteger(value)
 		? String(value)
@@ -260,6 +296,11 @@ export function buildNativeCudaScaleCpuPadStaticLayoutArgs(
 	return args;
 }
 
+/**
+ * @ensures readsList: result[9] === config.listPath && result[8] === "-i"
+ * @ensures writesOutput: result[result.length - 1] === config.outputPath
+ * @ensures copiesStreams: result.includes("copy")
+ */
 export function buildNativeConcatArgs(config: { listPath: string; outputPath: string }): string[] {
 	return [
 		"-y",
@@ -285,6 +326,8 @@ export function buildNativeConcatArgs(config: { listPath: string; outputPath: st
  * FFmpeg receives a pre-encoded Annex B H.264 stream on stdin (produced by the
  * browser's hardware VideoEncoder) and copies it straight into an MP4 container
  * — no re-encoding step, no raw pixel IPC traffic.
+ * @ensures writesOutput: result[result.length - 1] === config.outputPath
+ * @ensures readsPipe: result.includes("pipe:0")
  */
 export function buildNativeH264StreamExportArgs(config: {
 	frameRate: number;

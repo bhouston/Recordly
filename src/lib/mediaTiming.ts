@@ -1,3 +1,11 @@
+/**
+ * @requires !Number.isNaN(targetTime)
+ * @ensures notNegative: result >= 0
+ * @ensures beforeStart: implies(targetTime <= 0, result === 0)
+ * @ensures withinDuration: implies(duration !== undefined && duration !== null && Number.isFinite(duration) && duration >= 0, result <= duration)
+ * @ensures keepsInside: implies(targetTime > 0 && duration !== undefined && duration !== null && Number.isFinite(duration) && targetTime <= duration, result === targetTime)
+ * @ensures unknownDuration: implies(targetTime > 0 && (duration === undefined || duration === null || !Number.isFinite(duration)), result === targetTime)
+ */
 export function clampMediaTimeToDuration(targetTime: number, duration?: number | null): number {
 	const safeTargetTime = Math.max(0, targetTime);
 	if (!Number.isFinite(duration) || duration === null || duration === undefined) {
@@ -11,6 +19,12 @@ const MIN_PREVIEW_MEDIA_DURATION_SHORTFALL_TOLERANCE_SECONDS = 0.5;
 const MAX_PREVIEW_MEDIA_DURATION_SHORTFALL_TOLERANCE_SECONDS = 1;
 const PREVIEW_MEDIA_DURATION_SHORTFALL_TOLERANCE_RATIO = 0.01;
 
+/**
+ * @ensures unknown: implies(reportedDuration === undefined || reportedDuration === null || !Number.isFinite(reportedDuration), result === null)
+ * @ensures reported: implies(result !== null, result >= 0)
+ * @ensures accepted: implies(reportedDuration !== undefined && reportedDuration !== null && Number.isFinite(reportedDuration) && reportedDuration >= 0 && timelineDuration !== undefined && timelineDuration !== null && timelineDuration <= reportedDuration, result === reportedDuration)
+ * @ensures tooShort: implies(reportedDuration === 8 && timelineDuration === 10, result === null)
+ */
 export function resolvePreviewMediaDuration(
 	reportedDuration?: number | null,
 	timelineDuration?: number | null,
@@ -51,6 +65,12 @@ export function resolvePreviewMediaDuration(
 const MIN_COMPANION_AUDIO_DELAY_SECONDS = 0.025;
 const MAX_INFERRED_COMPANION_AUDIO_DELAY_SECONDS = 0.5;
 
+/**
+ * @ensures notNegative: result >= 0
+ * @ensures measured: implies(recordedStartDelayMs === 250, result === 0.25)
+ * @ensures system: implies(recordedStartDelayMs === undefined && trackId === "system", result === 0)
+ * @ensures inferred: implies(recordedStartDelayMs === undefined, result <= 0.5)
+ */
 export function estimateCompanionAudioStartDelaySeconds(
 	timelineDuration?: number | null,
 	audioDuration?: number | null,
@@ -83,6 +103,13 @@ export function estimateCompanionAudioStartDelaySeconds(
 	return estimatedDelaySeconds;
 }
 
+/**
+ * @requires Number.isFinite(maxAdjustment)
+ * @requires Number.isFinite(correctionWindowSeconds)
+ * @ensures playable: result >= 0.1 || result === basePlaybackRate
+ * @ensures invalidRate: implies(!(basePlaybackRate > 0) && currentTime === targetTime && toleranceSeconds >= 0, result === 1)
+ * @ensures inSync: implies(basePlaybackRate > 0 && Number.isFinite(basePlaybackRate) && currentTime === targetTime && toleranceSeconds >= 0, result === basePlaybackRate)
+ */
 export function getMediaSyncPlaybackRate({
 	basePlaybackRate,
 	currentTime,
@@ -133,6 +160,13 @@ export function enablePitchPreservingPlayback(media: HTMLMediaElement) {
 	pitchMedia.webkitPreservesPitch = true;
 }
 
+/**
+ * @ensures usable: result >= 0 && Number.isFinite(result)
+ * @ensures onlyContainer: implies(streamDuration === undefined && duration !== undefined && duration !== null && duration > 0 && Number.isFinite(duration), result === duration)
+ * @ensures onlyStream: implies(duration === undefined && streamDuration !== undefined && streamDuration !== null && streamDuration > 0 && Number.isFinite(streamDuration), result === streamDuration)
+ * @ensures largeGap: implies(duration === 100 && streamDuration === 50, result === 100)
+ * @ensures smallGap: implies(duration === 100 && streamDuration === 99, result === 99)
+ */
 export function getEffectiveVideoStreamDurationSeconds({
 	duration,
 	streamDuration,
@@ -168,6 +202,14 @@ export function getEffectiveVideoStreamDurationSeconds({
 	return 0;
 }
 
+/**
+ * @requires !Number.isNaN(accumulatedPausedDurationMs)
+ * @ensures notNegative: result >= 0
+ * @ensures invalid: implies(!Number.isFinite(startTimeMs) || !Number.isFinite(endTimeMs), result === 0)
+ * @ensures endsBeforeStart: implies(endTimeMs <= startTimeMs, result === 0)
+ * @ensures withoutPause: implies(startTimeMs >= 0 && endTimeMs >= startTimeMs && Number.isFinite(endTimeMs) && accumulatedPausedDurationMs === 0 && pauseStartedAtMs === null, result === endTimeMs - startTimeMs)
+ * @ensures pausedAtStart: implies(pauseStartedAtMs !== null && pauseStartedAtMs === startTimeMs && startTimeMs >= 0, result === 0)
+ */
 export function getEffectiveRecordingDurationMs({
 	startTimeMs,
 	endTimeMs,

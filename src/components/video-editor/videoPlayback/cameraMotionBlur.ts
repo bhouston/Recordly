@@ -82,10 +82,21 @@ export function computeTransformQuad(
 	};
 }
 
+/**
+ * @ensures definition: Object.is(result, a.x * b.y - a.y * b.x)
+ * @ensures axes: implies(a.x === 1 && a.y === 0 && b.x === 0 && b.y === 1, result === 1)
+ */
 function crossProduct(a: Point2D, b: Point2D) {
 	return a.x * b.y - a.y * b.x;
 }
 
+/**
+ * @requires !Number.isNaN(value) && min <= max
+ * @ensures inRange: result >= min && result <= max
+ * @ensures keepsInside: implies(min <= value && value <= max, result === value)
+ * @ensures low: implies(value < min, result === min)
+ * @ensures high: implies(value > max, result === max)
+ */
 function clamp(value: number, min: number, max: number) {
 	return Math.min(max, Math.max(min, value));
 }
@@ -164,6 +175,11 @@ function inferZoomCenterFromQuads(
 	return currentQuad.center;
 }
 
+/**
+ * @requires !Number.isNaN(deltaSeconds)
+ * @ensures notNegative: result >= 0
+ * @ensures sixtyFrames: implies(deltaSeconds === 0.0625, result === 16 / 60)
+ */
 function resolveFpsScale(deltaSeconds: number) {
 	const fps = 1 / Math.max(1 / 240, deltaSeconds);
 	return fps / 60;
@@ -206,6 +222,10 @@ function resolveZoomBlurStrength(
 	);
 }
 
+/**
+ * @ensures still: implies(previousQuad.center.x === currentQuad.center.x && Number.isFinite(currentQuad.center.x), result.x === 0)
+ * @ensures difference: implies(previousQuad.center.y === 0, result.y === currentQuad.center.y || Number.isNaN(result.y))
+ */
 function computeMoveDelta(previousQuad: TransformQuad, currentQuad: TransformQuad): Point2D {
 	return {
 		x: currentQuad.center.x - previousQuad.center.x,
@@ -213,6 +233,10 @@ function computeMoveDelta(previousQuad: TransformQuad, currentQuad: TransformQua
 	};
 }
 
+/**
+ * @ensures notNegative: (result.x >= 0 || Number.isNaN(result.x)) && (result.y >= 0 || Number.isNaN(result.y))
+ * @ensures sameSize: implies(previousQuad.size.x === currentQuad.size.x && Number.isFinite(currentQuad.size.x), result.x === 0)
+ */
 function computeSizeDelta(previousQuad: TransformQuad, currentQuad: TransformQuad): Point2D {
 	return {
 		x: Math.abs(currentQuad.size.x - previousQuad.size.x),
@@ -220,6 +244,12 @@ function computeSizeDelta(previousQuad: TransformQuad, currentQuad: TransformQua
 	};
 }
 
+/**
+ * @requires currentQuad.diagonal >= 0 && previousQuad.diagonal >= 0 && Number.isFinite(currentQuad.diagonal) && Number.isFinite(previousQuad.diagonal)
+ * @ensures notNegative: result >= 0
+ * @ensures unchanged: implies(currentQuad.diagonal === previousQuad.diagonal && currentQuad.diagonal >= 0.0001, result === 0)
+ * @ensures collapsed: implies(currentQuad.diagonal === 0, result === 1)
+ */
 function computeZoomStrength(previousQuad: TransformQuad, currentQuad: TransformQuad) {
 	return Math.abs(1 - currentQuad.diagonal / Math.max(0.0001, previousQuad.diagonal));
 }
@@ -256,6 +286,9 @@ function classifyMotionMode(
 	return "move";
 }
 
+/**
+ * @ensures result.x === 0 && result.y === 0
+ */
 function createZeroPoint(): Point2D {
 	return { x: 0, y: 0 };
 }

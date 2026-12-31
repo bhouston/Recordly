@@ -21,6 +21,10 @@ const VP9_LEVELS = [
 	[62, 35651584, 4706009088, 480000, 16832],
 ] as const;
 
+/**
+ * @ensures usable: Number.isFinite(result) && result >= 0
+ * @ensures missing: implies(value === undefined || value === "", result === 0)
+ */
 function parseFrameRate(value: string | undefined): number {
 	const [numerator, denominator = "1"] = (value ?? "").split("/");
 	const rate = Number(numerator) / Number(denominator);
@@ -57,6 +61,11 @@ function readVp9KeyframeFormat(data: Uint8Array): { profile: number; bitDepth: n
 
 const CANCEL_TIMEOUT_MS = 1000;
 
+/**
+ * @requires Number.isFinite(media.duration) && Math.abs(media.duration) <= 1e9 && Math.abs(media.start_time) <= 1e9 && Math.abs(stream.duration) <= 1e9 && Math.abs(stream.start_time) <= 1e9
+ * @ensures pastEnd: result >= media.duration + media.start_time
+ * @ensures margin: implies(media.duration >= 0 && media.start_time === 0, result >= 0.5)
+ */
 function getVideoProbeEnd(media: WebMediaInfo, stream: WebAVStream): number {
 	const mediaStart = media.start_time || 0;
 	return (

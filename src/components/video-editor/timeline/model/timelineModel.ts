@@ -35,6 +35,10 @@ export function getAnnotationLabel(region: AnnotationRegion): string {
 	return "Arrow";
 }
 
+/**
+ * @ensures named: implies(region.audioPath === "/music/intro.mp3", result === "intro")
+ * @ensures notEmpty: result !== ""
+ */
 export function getAudioLabel(region: AudioRegion): string {
 	return (
 		region.audioPath
@@ -44,6 +48,10 @@ export function getAudioLabel(region: AudioRegion): string {
 	);
 }
 
+/**
+ * @ensures notEmpty: result !== ""
+ * @ensures trimmed: implies(cue.text === " Hello ", result === "Hello")
+ */
 function getCaptionLabel(cue: CaptionCue): string {
 	// Keep the full cue so CSS ellipsis follows the block's available width.
 	return cue.text.trim() || "Caption";

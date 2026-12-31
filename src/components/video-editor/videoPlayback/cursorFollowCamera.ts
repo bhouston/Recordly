@@ -51,6 +51,10 @@ export const DEFAULT_CURSOR_FOLLOW_CONFIG: CursorFollowConfig = {
 	snapToEdgesRatio: SNAP_TO_EDGES_RATIO_AUTO,
 };
 
+/**
+ * @ensures unused: !result.initialized && !result.wasZoomed && !result.reachedFullZoom && result.lastTimeMs === 0
+ * @ensures centered: result.focusX === 0.5 && result.focusY === 0.5 && result.frozenFocusX === 0.5 && result.frozenFocusY === 0.5
+ */
 export function createCursorFollowCameraState(): CursorFollowCameraState {
 	return {
 		initialized: false,
@@ -76,6 +80,13 @@ export function resetCursorFollowCamera(state: CursorFollowCameraState): void {
 	state.frozenFocusY = 0.5;
 }
 
+/**
+ * @ensures inRange: result >= 0 && result <= 0.5
+ * @ensures keepsInside: implies(ratio > 0 && ratio <= 0.49, result === ratio)
+ * @ensures high: implies(Number.isFinite(ratio) && ratio >= 0.49, result === 0.49)
+ * @ensures low: implies(Number.isFinite(ratio) && ratio <= 0, result === 0)
+ * @ensures fallback: implies(!Number.isFinite(ratio), result === SNAP_TO_EDGES_RATIO_AUTO)
+ */
 function clampSafeZoneRatio(ratio: number) {
 	if (!Number.isFinite(ratio)) {
 		return SNAP_TO_EDGES_RATIO_AUTO;
@@ -84,6 +95,12 @@ function clampSafeZoneRatio(ratio: number) {
 	return Math.max(0, Math.min(0.49, ratio));
 }
 
+/**
+ * @requires !Number.isNaN(zoomScale)
+ * @ensures inRange: result >= 0 && result <= 0.5
+ * @ensures noZoom: implies(zoomScale <= 1, result === 0.5)
+ * @ensures double: implies(zoomScale === 2, result === 0.25)
+ */
 function getVisibleHalfSpan(zoomScale: number) {
 	return 1 / (2 * Math.max(1, zoomScale));
 }

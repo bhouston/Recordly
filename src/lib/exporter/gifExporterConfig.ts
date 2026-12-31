@@ -126,6 +126,10 @@ export function calculateOutputDimensions(
 	};
 }
 
+/**
+ * @ensures forever: implies(loop, result === 0)
+ * @ensures limited: implies(!loop, result !== 0)
+ */
 export function getGifRepeat(loop: boolean): 0 | 1 {
 	return loop ? 0 : 1;
 }

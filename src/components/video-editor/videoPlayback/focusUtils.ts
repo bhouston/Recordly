@@ -32,10 +32,21 @@ interface StageSize {
 	height: number;
 }
 
+/**
+ * @ensures inRange: implies(!Number.isNaN(value) && min <= max, result >= min && result <= max)
+ * @ensures keepsInside: implies(min <= value && value <= max, result === value)
+ * @ensures low: implies(value < min && min <= max, result === min)
+ * @ensures high: implies(value > max && min <= max, result === max)
+ */
 function clamp(value: number, min: number, max: number) {
 	return Math.max(min, Math.min(max, value));
 }
 
+/**
+ * @requires !Number.isNaN(normalized)
+ * @ensures startsAtZero: implies(normalized <= 0, result === 0)
+ * @ensures endsAtOne: implies(normalized >= 1, result === 1)
+ */
 function easeIntoBoundary(normalized: number) {
 	const t = clamp(normalized, 0, 1);
 	return -t * t * t + 2 * t * t;
@@ -66,6 +77,13 @@ function getFocusBounds(depth: ZoomDepth) {
 	return getFocusBoundsForScale(zoomScale);
 }
 
+/**
+ * @requires zoomScale >= 1 && zoomScale <= 1000
+ * @ensures margins: result.minX <= 0.5
+ * @ensures sameOnBothAxes: result.minY === result.minX && result.maxY === result.maxX
+ * @ensures double: implies(zoomScale === 2, result.minX === 0.25 && result.maxX === 0.75)
+ * @ensures noZoom: implies(zoomScale === 1, result.minX === 0.5 && result.maxX === 0.5)
+ */
 function getFocusBoundsForScale(zoomScale: number): FocusBounds {
 	const marginX = 1 / (2 * zoomScale);
 	const marginY = 1 / (2 * zoomScale);
@@ -92,6 +110,13 @@ export function clampFocusToStage(
 	};
 }
 
+/**
+ * @requires zoomScale >= 1 && zoomScale <= 1000
+ * @requires !Number.isNaN(focus.cx) && !Number.isNaN(focus.cy)
+ * @ensures noZoom: implies(zoomScale === 1, result.cx === 0.5 && result.cy === 0.5)
+ * @ensures keepsMiddle: implies(zoomScale === 2 && focus.cx >= 0.25 && focus.cx <= 0.75, result.cx === focus.cx)
+ * @ensures pinned: implies(zoomScale === 2 && focus.cx < 0.25, result.cx === 0.25)
+ */
 export function clampFocusToScale(focus: ZoomFocus, zoomScale: number): ZoomFocus {
 	const baseFocus = {
 		cx: clamp(focus.cx, 0, 1),
@@ -172,6 +197,10 @@ function clampedInterpolate(value: number, inMin: number, inMax: number): number
 	return clamp(t, 0, 1);
 }
 
+/**
+ * @requires !Number.isNaN(focus.cx) && !Number.isNaN(focus.cy)
+ * @ensures noSize: implies(stageSize.width === 0 || stageSize.height === 0 || videoSize.width === 0 || videoSize.height === 0 || baseScale <= 0, result.cx === focus.cx && result.cy === focus.cy)
+ */
 export function stageFocusToVideoSpace(
 	focus: ZoomFocus,
 	stageSize: StageSize,

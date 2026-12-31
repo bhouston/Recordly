@@ -181,6 +181,10 @@ export function createPlaybackAnimationState(): PlaybackAnimationState {
 	};
 }
 
+/**
+ * @ensures unknown: implies(dimensions === null || dimensions === undefined, result === 16 / 9)
+ * @ensures empty: implies(dimensions !== null && dimensions !== undefined && (dimensions.width <= 0 || dimensions.height <= 0), result === 16 / 9)
+ */
 export function getEffectiveNativeAspectRatio(
 	dimensions: { width: number; height: number } | null | undefined,
 	cropRegion?: CropRegion,

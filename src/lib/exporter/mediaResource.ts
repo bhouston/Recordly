@@ -1,5 +1,11 @@
 const LOOPBACK_MEDIA_SERVER_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 
+/**
+ * @ensures unix: implies(resource.startsWith("/"), result)
+ * @ensures windows: implies(resource === "C:\\video.mp4" || resource === "C:/video.mp4", result)
+ * @ensures share: implies(resource === "\\\\server\\folder", result)
+ * @ensures relative: implies(resource === "" || resource === "video.mp4", !result)
+ */
 export function isAbsoluteLocalPath(resource: string): boolean {
 	return (
 		resource.startsWith("/") ||

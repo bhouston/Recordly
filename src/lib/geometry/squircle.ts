@@ -20,11 +20,23 @@ const SQUIRCLE_EXPONENT = 4;
 // Match the cutout of the old arc at the corner's diagonal.
 export const SQUIRCLE_RADIUS_SCALE = 1.84;
 
+/**
+ * @requires typeof radius !== "number" || Number.isSafeInteger(radius)
+ * @ensures css: implies(typeof radius === "string", result === `calc(${radius} * var(--recordly-corner-radius-scale, 1))`)
+ * @ensures pixels: implies(radius === 8, result === "calc(8px * var(--recordly-corner-radius-scale, 1))")
+ */
 export function getSquircleCssRadius(radius: number | string): string {
 	const length = typeof radius === "number" ? `${radius}px` : radius;
 	return `calc(${length} * var(--recordly-corner-radius-scale, 1))`;
 }
 
+/**
+ * @ensures notNegative: result >= 0
+ * @ensures halfShorterEdge: implies(width >= 0 && height >= 0 && Number.isFinite(width) && Number.isFinite(height), result <= width && result <= height)
+ * @ensures invalid: implies(!Number.isFinite(radius) || radius <= 0, result === 0)
+ * @ensures keepsSmall: implies(width === 100 && height === 60 && radius > 0 && radius <= 30, result === radius)
+ * @ensures limited: implies(width === 100 && height === 60 && radius >= 30 && Number.isFinite(radius), result === 30)
+ */
 export function getClampedCornerRadius(width: number, height: number, radius: number) {
 	const limit = Math.min(width, height) / 2;
 	if (!Number.isFinite(limit) || !Number.isFinite(radius)) return 0;

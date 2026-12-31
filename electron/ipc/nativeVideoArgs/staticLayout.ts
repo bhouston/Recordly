@@ -209,6 +209,10 @@ export function buildNativeStaticLayoutChunks(
 	return chunks;
 }
 
+/**
+ * @ensures code: implies(stderr === "CUDA_ERROR_OUT_OF_MEMORY", result)
+ * @ensures quiet: implies(stderr === "", !result)
+ */
 export function isNativeCudaOutOfMemory(stderr: string): boolean {
 	return /CUDA_ERROR_OUT_OF_MEMORY|cuMemAlloc.+out of memory/i.test(stderr);
 }

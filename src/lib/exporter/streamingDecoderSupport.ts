@@ -141,6 +141,11 @@ export function preserveFirstVideoDecodeFailure(
 	return existingError ?? buildVideoDecodeFailure(error, context);
 }
 
+/**
+ * @requires Number.isFinite(firstDecodedFrameTimestampUs)
+ * @ensures notNegative: result >= 0 || Number.isNaN(result)
+ * @ensures noMetadata: implies(metadata.streamStartTime === undefined && metadata.mediaStartTime === undefined && firstDecodedFrameTimestampUs >= 0, result === firstDecodedFrameTimestampUs)
+ */
 export function getDecodedFrameStartupOffsetUs(
 	firstDecodedFrameTimestampUs: number,
 	metadata: Pick<DecodedVideoInfo, "mediaStartTime" | "streamStartTime">,
@@ -152,6 +157,11 @@ export function getDecodedFrameStartupOffsetUs(
 	return Math.max(0, firstDecodedFrameTimestampUs - streamStartTimeUs);
 }
 
+/**
+ * @requires Number.isFinite(firstDecodedFrameTimestampUs)
+ * @ensures notNegative: result >= 0 || Number.isNaN(result)
+ * @ensures noMetadata: implies(metadata.streamStartTime === undefined && metadata.mediaStartTime === undefined && firstDecodedFrameTimestampUs >= 0, result === firstDecodedFrameTimestampUs)
+ */
 export function getDecodedFrameTimelineOffsetUs(
 	firstDecodedFrameTimestampUs: number,
 	metadata: Pick<DecodedVideoInfo, "mediaStartTime" | "streamStartTime">,
