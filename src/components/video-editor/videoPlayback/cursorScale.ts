@@ -42,5 +42,5 @@ export function getCursorZoomCompensation(
 		return 1;
 	}
 
-	return Math.max(MIN_CAMERA_SCALE, cameraScale) ** (followAmount - 1);
+	return Math.pow(Math.max(MIN_CAMERA_SCALE, cameraScale), followAmount - 1);
 }

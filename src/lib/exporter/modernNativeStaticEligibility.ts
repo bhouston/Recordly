@@ -1,4 +1,5 @@
 import {
+	type CropRegion,
 	DEFAULT_CURSOR_CLICK_BOUNCE,
 	DEFAULT_CURSOR_CLICK_BOUNCE_DURATION,
 	DEFAULT_CURSOR_ZOOM_SCALING,
@@ -28,6 +29,7 @@ type Hooks = Pick<
 >;
 
 type Session = Pick<ModernExportSession, "config" | "metrics">;
+type CropSession = { config: { cropRegion: CropRegion } };
 
 export async function loadNativeStaticLayoutVideoInfo(
 	session: Session,
@@ -61,7 +63,7 @@ export async function loadNativeStaticLayoutVideoInfo(
 	}
 }
 
-export function isDefaultCropRegion(session: Session, _hooks: Hooks): boolean {
+export function isDefaultCropRegion(session: CropSession, _hooks: unknown): boolean {
 	const crop = session.config.cropRegion;
 	const epsilon = 0.0001;
 	return (

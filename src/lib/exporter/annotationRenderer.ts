@@ -32,7 +32,7 @@ interface AnnotationCoordinateRect {
 function transformAnnotationRect(
 	rect: { x: number; y: number; width: number; height: number },
 	sceneTransform?: AnnotationSceneTransform,
-) {
+): { x: number; y: number; width: number; height: number } {
 	if (!sceneTransform) {
 		return rect;
 	}

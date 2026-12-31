@@ -9,7 +9,7 @@ export function normalizeRegionSpan(params: {
 	endMs: number;
 	totalMs: number;
 	minDurationMs: number;
-}) {
+}): { start: number; end: number } {
 	const { startMs, endMs, totalMs, minDurationMs } = params;
 	const safeTotalMs = Math.max(0, totalMs);
 	const safeMinDurationMs = Math.max(0, Math.min(minDurationMs, safeTotalMs));

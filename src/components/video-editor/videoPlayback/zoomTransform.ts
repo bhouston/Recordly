@@ -144,7 +144,7 @@ export function computeFocusFromTransform({
 	zoomScale,
 	x,
 	y,
-}: FocusFromTransformGeometry) {
+}: FocusFromTransformGeometry): { cx: number; cy: number } {
 	if (
 		stageSize.width <= 0 ||
 		stageSize.height <= 0 ||

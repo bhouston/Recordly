@@ -112,7 +112,8 @@ function subtractIntervals(startMs: number, endMs: number, intervals: Span[]): S
 function nearestRegionIndex(regions: Span[], timeMs: number): number {
 	let bestIndex = 0;
 	let bestDistance = Number.POSITIVE_INFINITY;
-	regions.forEach((region, index) => {
+	for (let index = 0; index < regions.length; index++) {
+		const region = regions[index];
 		const distance =
 			timeMs < region.startMs
 				? region.startMs - timeMs
@@ -123,7 +124,7 @@ function nearestRegionIndex(regions: Span[], timeMs: number): number {
 			bestDistance = distance;
 			bestIndex = index;
 		}
-	});
+	}
 	return bestIndex;
 }
 

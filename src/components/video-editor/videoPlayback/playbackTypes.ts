@@ -9,6 +9,7 @@ import {
 	type AutoCaptionSettings,
 	type CaptionCue,
 	type ClipRegion,
+	type CropRegion,
 	type CursorClickEffectStyle,
 	type CursorStyle,
 	type CursorTelemetryPoint,
@@ -87,7 +88,7 @@ export interface VideoPlaybackProps {
 	deviceFrame?: import("../deviceFrame").DeviceFrame;
 	borderRadius?: number;
 	padding?: Padding | number;
-	cropRegion?: import("../types").CropRegion;
+	cropRegion?: CropRegion;
 	webcam?: WebcamOverlaySettings;
 	webcamVideoPath?: string | null;
 	onWebcamSourceError?: () => void;
@@ -182,7 +183,7 @@ export function createPlaybackAnimationState(): PlaybackAnimationState {
 
 export function getEffectiveNativeAspectRatio(
 	dimensions: { width: number; height: number } | null | undefined,
-	cropRegion?: import("../types").CropRegion,
+	cropRegion?: CropRegion,
 ): number {
 	if (!dimensions || dimensions.height <= 0 || dimensions.width <= 0) {
 		return 16 / 9;

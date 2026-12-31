@@ -81,7 +81,7 @@ export type CursorClickEffectStyle =
 export function isClickPulse(value: unknown): value is ClickPulseStyle {
 	return value === "ripple" || value === "ink";
 }
-export const DEFAULT_CURSOR_CLICK_EFFECT: CursorClickEffectStyle = "none";
+export const DEFAULT_CURSOR_CLICK_EFFECT = "none";
 export const DEFAULT_CURSOR_CLICK_EFFECT_COLOR = "#9CA3AF";
 export const DEFAULT_CURSOR_RIPPLE_COLOR = DEFAULT_CURSOR_CLICK_EFFECT_COLOR;
 export const DEFAULT_CURSOR_BURST_COLOR = DEFAULT_CURSOR_CLICK_EFFECT_COLOR;
@@ -406,7 +406,9 @@ export interface ClipRegion {
 }
 
 export function getClipSourceStartMs(clip: ClipRegion): number {
-	return Number.isFinite(clip.sourceStartMs) ? (clip.sourceStartMs as number) : clip.startMs;
+	return clip.sourceStartMs !== undefined && Number.isFinite(clip.sourceStartMs)
+		? clip.sourceStartMs
+		: clip.startMs;
 }
 
 export function getClipSourceEndMs(clip: ClipRegion): number {

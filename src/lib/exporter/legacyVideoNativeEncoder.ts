@@ -229,12 +229,12 @@ export async function encodeRenderedFrameNative(
 	if (context.cancelled) return;
 
 	const canvas = context.renderer!.getCanvas();
-	// @ts-expect-error - colorSpace not in TypeScript definitions but works at runtime
+	// colorSpace not in TypeScript definitions but works at runtime
 	const frame = new VideoFrame(canvas, {
 		timestamp,
 		duration: frameDuration,
 		colorSpace: EXPORT_CANVAS_COLOR_SPACE,
-	});
+	} as VideoFrameInit);
 	try {
 		context.nativeH264Encoder.encode(frame, { keyFrame: frameIndex % 300 === 0 });
 	} finally {

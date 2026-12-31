@@ -12,7 +12,18 @@ export type ZoomPresentationOptions = Pick<
 	"zoomInDurationMs" | "zoomOutDurationMs"
 >;
 
-export function getZoomPresentationTiming(options: ZoomPresentationOptions = {}) {
+export interface ZoomPresentationTiming {
+	zoomInDurationMs: number;
+	zoomOutDurationMs: number;
+	entryMs: number;
+	exitMs: number;
+	durationMs: number;
+	tailMs: number;
+}
+
+export function getZoomPresentationTiming(
+	options: ZoomPresentationOptions = {},
+): ZoomPresentationTiming {
 	const cinematic = isCinematicZoomMotion(options);
 	const duration = (value: number | undefined, fallback: number) =>
 		Number.isFinite(value) ? Math.max(1, value!) : fallback;
@@ -33,9 +44,8 @@ export function getZoomPresentationTiming(options: ZoomPresentationOptions = {})
 	};
 }
 
-export type ZoomPresentationTiming = ReturnType<typeof getZoomPresentationTiming>;
-
-/** Timeline edges are the authored motion bounds, including the full release.
+/**
+ * Timeline edges are the authored motion bounds, including the full release.
  * Spring presets affect playback inside this interval, never its displayed size.
  */
 export function getZoomDisplaySpan(span: Span, _timing: ZoomPresentationTiming): Span {
@@ -47,7 +57,9 @@ export function getZoomMotionSpan(displaySpan: Span, timing: ZoomPresentationTim
 	return getZoomDisplaySpan(displaySpan, timing);
 }
 
-/** Clamp only the dragged edge, keeping its opposite authored edge fixed. */
+/**
+ * Clamp only the dragged edge, keeping its opposite authored edge fixed.
+ */
 export function getZoomResizeSpan(
 	displaySpan: Span,
 	_timing: ZoomPresentationTiming,

@@ -7,6 +7,12 @@ export type FinalizationProgressState = {
 	lastAudioProgress: number;
 };
 
+type FinalizationProgressUpdate = {
+	progressed: boolean;
+	lastRenderProgress: number;
+	lastAudioProgress: number;
+};
+
 const BASE_FINALIZATION_TIMEOUT_MS = 10 * 60_000;
 const AUDIO_TIMEOUT_HEADROOM_PER_OUTPUT_SECOND_MS = 500;
 const MAX_AUDIO_FINALIZATION_TIMEOUT_MS = 45 * 60_000;
@@ -74,7 +80,7 @@ export function advanceFinalizationProgress({
 	renderProgress: number;
 	audioProgress?: number;
 	state: FinalizationProgressState;
-}): FinalizationProgressState & { progressed: boolean } {
+}): FinalizationProgressUpdate {
 	const normalizedRenderProgress =
 		typeof renderProgress === "number" && Number.isFinite(renderProgress)
 			? Math.max(0, Math.min(renderProgress, 100))

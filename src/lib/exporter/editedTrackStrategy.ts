@@ -44,11 +44,16 @@ function hasSafeFiltergraphSpeedRegions(
 		return false;
 	}
 
-	return speedRegions.every(
-		(region) =>
-			hasFiniteTimelineRange(region.startMs, region.endMs, sourceDurationMs) &&
-			isSafeFiltergraphSpeed(region.speed),
-	);
+	for (const region of speedRegions) {
+		if (
+			!hasFiniteTimelineRange(region.startMs, region.endMs, sourceDurationMs) ||
+			!isSafeFiltergraphSpeed(region.speed)
+		) {
+			return false;
+		}
+	}
+
+	return true;
 }
 
 function buildKeptRanges(

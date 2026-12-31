@@ -158,12 +158,11 @@ export function parseSrtTimestamp(value: string): number | null {
 		return null;
 	}
 
-	const [, hours, minutes, seconds, milliseconds] = match;
 	return (
-		Number(hours) * 60 * 60 * 1000 +
-		Number(minutes) * 60 * 1000 +
-		Number(seconds) * 1000 +
-		Number(milliseconds)
+		Number(match[1]) * 60 * 60 * 1000 +
+		Number(match[2]) * 60 * 1000 +
+		Number(match[3]) * 1000 +
+		Number(match[4])
 	);
 }
 

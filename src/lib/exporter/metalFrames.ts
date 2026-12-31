@@ -245,11 +245,11 @@ export function metalVideoCoversOutput(
 	return (
 		!zoom ||
 		zoom.every(
-			({ scale, x, y }) =>
-				x <= 0 &&
-				y <= 0 &&
-				Math.fround(x) + Math.fround(mask.width * scale) >= output.width &&
-				Math.fround(y) + Math.fround(mask.height * scale) >= output.height,
+			(sample) =>
+				sample.x <= 0 &&
+				sample.y <= 0 &&
+				Math.fround(sample.x) + Math.fround(mask.width * sample.scale) >= output.width &&
+				Math.fround(sample.y) + Math.fround(mask.height * sample.scale) >= output.height,
 		)
 	);
 }

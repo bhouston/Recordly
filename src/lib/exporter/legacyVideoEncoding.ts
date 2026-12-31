@@ -45,12 +45,12 @@ export async function encodeRenderedFrame(
 
 	const canvas = context.renderer!.getCanvas();
 
-	// @ts-expect-error - colorSpace not in TypeScript definitions but works at runtime
+	// colorSpace not in TypeScript definitions but works at runtime
 	const exportFrame = new VideoFrame(canvas, {
 		timestamp,
 		duration: frameDuration,
 		colorSpace: EXPORT_CANVAS_COLOR_SPACE,
-	});
+	} as VideoFrameInit);
 
 	try {
 		if (context.encoder && context.encoder.state === "configured") {

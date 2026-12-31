@@ -31,7 +31,7 @@ export function parseAvailableFfmpegEncoders(stdout: string): Set<string> {
 	return encoders;
 }
 
-export function getPreferredNativeVideoEncoders(platform: NodeJS.Platform): string[] {
+export function getPreferredNativeVideoEncoders(platform: string): string[] {
 	switch (platform) {
 		case "darwin":
 			return ["h264_videotoolbox", "libx264"];
@@ -95,8 +95,8 @@ export function getNvencStaticLayoutModeArgs(encodingMode: NativeExportEncodingM
 
 export function formatFfmpegColor(value: string): string {
 	const trimmed = value.trim();
-	const hex = trimmed.match(/^#?([0-9a-f]{6})$/i)?.[1];
-	return hex ? `0x${hex.toLowerCase()}` : "0x101010";
+	const match = trimmed.match(/^#?([0-9a-f]{6})$/i);
+	return match ? `0x${match[1].toLowerCase()}` : "0x101010";
 }
 
 export function clampUnitInterval(value: number): number {

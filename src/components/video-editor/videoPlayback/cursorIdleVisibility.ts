@@ -35,6 +35,7 @@ export function normalizeCursorIdleHideSettings(value: unknown): CursorIdleHideS
 	};
 }
 
+type CursorIdleAppearance = { scale: number; blurPx: number };
 type IdleInterval = { startMs: number; endMs: number };
 type IdleIndex = {
 	length: number;
@@ -171,7 +172,7 @@ export function getCursorIdleAppearance(
 	opacity: number,
 	cursorHeight: number,
 	reduceMotion: boolean,
-) {
+): CursorIdleAppearance {
 	if (style === "dot") {
 		// Touch has a centered hotspot, so scaling keeps the contact point fixed.
 		return { scale: reduceMotion ? 1 : opacity, blurPx: 0 };

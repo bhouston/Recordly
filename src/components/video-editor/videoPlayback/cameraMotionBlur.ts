@@ -206,14 +206,14 @@ function resolveZoomBlurStrength(
 	);
 }
 
-function computeMoveDelta(previousQuad: TransformQuad, currentQuad: TransformQuad) {
+function computeMoveDelta(previousQuad: TransformQuad, currentQuad: TransformQuad): Point2D {
 	return {
 		x: currentQuad.center.x - previousQuad.center.x,
 		y: currentQuad.center.y - previousQuad.center.y,
 	};
 }
 
-function computeSizeDelta(previousQuad: TransformQuad, currentQuad: TransformQuad) {
+function computeSizeDelta(previousQuad: TransformQuad, currentQuad: TransformQuad): Point2D {
 	return {
 		x: Math.abs(currentQuad.size.x - previousQuad.size.x),
 		y: Math.abs(currentQuad.size.y - previousQuad.size.y),

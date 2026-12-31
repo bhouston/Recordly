@@ -20,6 +20,13 @@ export function projectZoomFocusToViewport(region: ZoomRegion, sourceCrop?: Crop
 	return { cx: projected.cx, cy: projected.cy };
 }
 
+interface FocusBounds {
+	minX: number;
+	maxX: number;
+	minY: number;
+	maxY: number;
+}
+
 interface StageSize {
 	width: number;
 	height: number;
@@ -59,7 +66,7 @@ function getFocusBounds(depth: ZoomDepth) {
 	return getFocusBoundsForScale(zoomScale);
 }
 
-function getFocusBoundsForScale(zoomScale: number) {
+function getFocusBoundsForScale(zoomScale: number): FocusBounds {
 	const marginX = 1 / (2 * zoomScale);
 	const marginY = 1 / (2 * zoomScale);
 

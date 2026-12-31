@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getVersionedAudioResourceUrl } from "@/components/video-editor/audio/audioResourceVersion";
+import { waveformGenerator } from "@/components/video-editor/audio/waveform/WaveformGenerator";
 import { resolveMediaResourceUrl } from "@/lib/exporter/localMediaSource";
-import { waveformGenerator } from "../../audio/waveform/WaveformGenerator";
 import { fromFileUrl } from "../../projectPersistence";
 import { WAVEFORM_DEFAULT_PEAK_COUNT } from "../core/constants";
 import type { AudioPeaksData } from "../core/timelineTypes";

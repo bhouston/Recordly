@@ -1,6 +1,12 @@
+export interface WaterRippleWave {
+	radius: number;
+	width: number;
+	strength: number;
+}
+
 // Shared by the video shader and the settings panel's DOM displacement map.
-export function waterRippleWave(size: number, progress: number, strength: number) {
-	const radius = size * 2.35 * (1 - progress ** 1.5);
+export function waterRippleWave(size: number, progress: number, strength: number): WaterRippleWave {
+	const radius = size * 2.35 * (1 - Math.pow(progress, 1.5));
 	return {
 		radius,
 		width: Math.max(1, size * 0.8),
@@ -9,7 +15,7 @@ export function waterRippleWave(size: number, progress: number, strength: number
 }
 
 // Radial sampling offset per unit of delta, matching both shader variants.
-export function rippleDisplacement(distance: number, wave: ReturnType<typeof waterRippleWave>) {
+export function rippleDisplacement(distance: number, wave: WaterRippleWave): number {
 	const t = (distance - wave.radius) / wave.width;
 	const a = Math.abs(t);
 	if (a >= 1) return 0;
